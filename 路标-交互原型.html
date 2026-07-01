@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>路标 · 交互原型</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#1a1a2e;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.toolbar{display:flex;align-items:center;gap:16px;margin-bottom:20px;color:#aaa;font-size:14px}
+.toolbar .dot{width:10px;height:10px;border-radius:50%;background:#555}
+.toolbar .dot.active{background:#6c5ce7;box-shadow:0 0 8px rgba(108,92,231,.5)}
+.phone-wrap{position:relative;width:375px;height:700px}
+.phone-frame{width:100%;height:100%;background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 3px #333,0 0 0 6px #1a1a1a;position:relative}
+/* Status Bar */
+.status-bar{height:28px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:11px;font-weight:600;color:#000}
+.status-bar .icons{display:flex;gap:4px;font-size:10px}
+/* WeChat Nav */
+.wx-nav{height:44px;background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #eee;position:relative}
+.wx-nav .title{font-size:17px;font-weight:600;color:#000}
+.wx-nav .back{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;color:#333;cursor:pointer;display:none}
+.wx-nav .back.show{display:block}
+/* Content area */
+.screen{position:absolute;top:72px;left:0;right:0;bottom:50px;overflow-y:auto;background:#fff;display:none}
+.screen.active{display:block}
+/* Bottom Tab Bar */
+.tab-bar{position:absolute;bottom:0;left:0;right:0;height:50px;background:#fff;border-top:1px solid #eee;display:flex;align-items:center;justify-content:space-around}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:#999;cursor:pointer;transition:color .2s}
+.tab-item.active{color:#1B3A5C}
+.tab-item .icon{font-size:20px}
+/* Hotspot */
+.hotspot{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.hotspot:hover{transform:scale(1.02);box-shadow:0 0 0 3px rgba(108,92,231,.3);border-radius:8px}
+.hotspot:active{transform:scale(.98)}
+/* Screen 1 - Home */
+.map-area{width:100%;height:260px;background:linear-gradient(135deg,#e8f4e8,#d4e8d4,#c8dcc8,#e0e8e0);position:relative}
+.map-marker{position:absolute;font-size:18px;cursor:pointer;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.map-marker.blue{color:#3498db;font-size:22px}
+.search-bar{margin:-20px 16px 0;position:relative;z-index:10;background:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 2px 10px rgba(0,0,0,.1);display:flex;align-items:center;gap:8px;color:#999;font-size:14px;cursor:pointer}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}
+.quick-card{background:#f8f9fa;border-radius:10px;padding:14px 12px;cursor:pointer}
+.quick-card .emoji{font-size:22px;margin-bottom:6px}
+.quick-card .name{font-size:13px;font-weight:600;color:#333}
+.quick-card .dist{font-size:11px;color:#999;margin-top:2px}
+.nav-card{background:linear-gradient(135deg,#1B3A5C,#2a5a8a);border-radius:12px;padding:16px;margin:0 16px 16px;color:#fff;cursor:pointer}
+.nav-card .nav-title{font-size:15px;font-weight:600;margin-bottom:8px}
+.nav-card .nav-photo{width:100%;height:100px;background:#3a6a9a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:8px}
+.nav-card .nav-hint{font-size:13px;line-height:1.6;color:rgba(255,255,255,.9)}
+/* Screen 2 - Search */
+.search-input-wrap{padding:12px 16px;background:#f5f5f5}
+.search-input{width:100%;padding:10px 14px;border:none;border-radius:8px;background:#fff;font-size:14px;outline:none}
+.search-history{padding:12px 16px}
+.history-tag{display:inline-block;background:#f0f0f0;padding:6px 12px;border-radius:16px;font-size:12px;color:#666;margin:4px 4px 0 0;cursor:pointer}
+.result-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #f0f0f0;cursor:pointer}
+.result-item .building-icon{width:40px;height:40px;background:#e8f0f8;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.result-item .info{flex:1}
+.result-item .info .b-name{font-size:14px;font-weight:600;color:#333}
+.result-item .info .b-desc{font-size:11px;color:#999;margin-top:2px}
+.result-item .arrow{color:#ccc}
+/* Screen 3 - Building Detail */
+.detail-hero{width:100%;height:200px;background:linear-gradient(135deg,#3a6a9a,#4a8aba);display:flex;align-items:center;justify-content:center;font-size:64px;color:#fff}
+.detail-info{padding:16px}
+.detail-info h3{font-size:18px;color:#1B3A5C;margin-bottom:8px}
+.detail-info .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.detail-info .tag{background:#e8f0f8;padding:4px 10px;border-radius:12px;font-size:11px;color:#3E6B9B}
+.photo-guide{background:#fffbe6;border:1px solid #ffe58f;border-radius:10px;padding:14px;margin:12px 0}
+.photo-guide .pg-title{font-size:13px;font-weight:600;color:#8c6d00;margin-bottom:6px}
+.photo-guide img{width:100%;height:120px;background:#f5e6b8;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:48px}
+.photo-guide .pg-hint{font-size:12px;color:#8c6d00;margin-top:6px;line-height:1.5}
+.voice-hint{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#f0f4ff;border-radius:10px;margin:12px 0;cursor:pointer}
+.voice-hint .play-btn{width:36px;height:36px;border-radius:50%;background:#3E6B9B;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
+.voice-hint .vh-text{font-size:13px;color:#3E6B9B}
+/* Screen 4 - Nav Active */
+.nav-active-header{background:linear-gradient(135deg,#1B3A5C,#2a5a8a);padding:20px 16px;color:#fff}
+.nav-active-header .dest{font-size:18px;font-weight:700}
+.nav-active-header .eta{font-size:12px;opacity:.8;margin-top:4px}
+.nav-step{padding:16px;border-bottom:1px solid #f0f0f0;display:flex;gap:14px;align-items:flex-start}
+.nav-step .step-num{width:28px;height:28px;border-radius:50%;background:#1B3A5C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.nav-step .step-content{flex:1}
+.nav-step .step-photo{width:100%;height:80px;background:#e8f0f8;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:32px;margin:8px 0}
+.nav-step .step-desc{font-size:13px;color:#333;line-height:1.6}
+.nav-step .step-hint{font-size:11px;color:#3E6B9B;margin-top:4px;font-style:italic}
+/* Navigation Dots */
+.nav-dots{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:#555;cursor:pointer;transition:all .3s}
+.nav-dot.active{background:#6c5ce7;width:24px;border-radius:4px}
+/* Arrows */
+.arrow-btn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:5}
+.arrow-btn:hover{background:rgba(255,255,255,.2)}
+.arrow-btn.prev{left:-56px}
+.arrow-btn.next{right:-56px}
+@media(max-width:500px){.arrow-btn{display:none}}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span>路标 · 校园智能导览</span>
+  <span class="dot active" data-dot="0"></span>
+  <span class="dot" data-dot="1"></span>
+  <span class="dot" data-dot="2"></span>
+  <span class="dot" data-dot="3"></span>
+</div>
+
+<div style="display:flex;align-items:center;gap:4px">
+  <button class="arrow-btn prev" onclick="prevScreen()">◂</button>
+  <div class="phone-wrap">
+    <div class="phone-frame" id="phone">
+      <!-- Status Bar -->
+      <div class="status-bar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+      <!-- WeChat Nav -->
+      <div class="wx-nav">
+        <span class="back" id="backBtn" onclick="goBack()">‹ 返回</span>
+        <span class="title" id="navTitle">路标</span>
+      </div>
+      <!-- Screens -->
+      <div class="screen active" id="scr0">
+        <div class="map-area">
+          <div class="map-marker blue" style="top:50%;left:50%" title="当前位置">📍</div>
+          <div class="map-marker hotspot" style="top:30%;left:40%" title="图书馆">📌</div>
+          <div class="map-marker hotspot" style="top:55%;left:65%" title="法学楼" onclick="goScreen(2)">📌</div>
+          <div class="map-marker hotspot" style="top:70%;left:30%" title="食堂">📌</div>
+        </div>
+        <div class="search-bar hotspot" onclick="goScreen(1)">🔍 搜索教学楼、办公室…</div>
+        <div class="quick-grid">
+          <div class="quick-card hotspot" onclick="goScreen(2)"><div class="emoji">🏛️</div><div class="name">法学楼 B 座</div><div class="dist">步行 3 分钟</div></div>
+          <div class="quick-card hotspot"><div class="emoji">📚</div><div class="name">图书馆报告厅</div><div class="dist">步行 5 分钟</div></div>
+          <div class="quick-card hotspot"><div class="emoji">🏗️</div><div class="name">建筑系馆</div><div class="dist">步行 2 分钟</div></div>
+          <div class="quick-card hotspot"><div class="emoji">🍜</div><div class="name">学生食堂</div><div class="dist">步行 7 分钟</div></div>
+        </div>
+        <div class="nav-card hotspot" onclick="goScreen(3)">
+          <div class="nav-title">📸 实景导航：法学楼 B 座</div>
+          <div class="nav-photo">🏛️</div>
+          <div class="nav-hint">从图书馆正门出发，穿过连廊后右转<br>看到红色雕塑后即到达入口</div>
+        </div>
+      </div>
+
+      <div class="screen" id="scr1">
+        <div class="search-input-wrap"><input class="search-input" placeholder="🔍 输入教学楼名称…" value="法学" readonly></div>
+        <div class="search-history"><span class="history-tag">图书馆</span><span class="history-tag">法学楼</span><span class="history-tag">建筑系馆</span></div>
+        <div class="result-item hotspot" onclick="goScreen(2)"><div class="building-icon">🏛️</div><div class="info"><div class="b-name">法学楼 B 座</div><div class="b-desc">法学院 · 距你 320m</div></div><div class="arrow">›</div></div>
+        <div class="result-item hotspot"><div class="building-icon">⚖️</div><div class="info"><div class="b-name">法学楼 A 座</div><div class="b-desc">法学院 · 距你 280m</div></div><div class="arrow">›</div></div>
+        <div class="result-item hotspot"><div class="building-icon">📖</div><div class="info"><div class="b-name">法学图书馆</div><div class="b-desc">法学院 · 距你 350m</div></div><div class="arrow">›</div></div>
+      </div>
+
+      <div class="screen" id="scr2">
+        <div class="detail-hero">🏛️</div>
+        <div class="detail-info">
+          <h3>法学楼 B 座</h3>
+          <div class="tags"><span class="tag">教学楼</span><span class="tag">法学院</span><span class="tag">有电梯</span></div>
+          <div class="photo-guide">
+            <div class="pg-title">📸 入口实景指引</div>
+            <div style="width:100%;height:120px;background:linear-gradient(135deg,#e8dcc8,#d4c8b0);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:48px">🏛️</div>
+            <div class="pg-hint">从图书馆正门出发，穿过连廊后右转约 50 米，看到红色雕塑后即到达 B 座入口。入口在建筑左侧，有玻璃门和「法学院」标识。</div>
+          </div>
+          <div class="voice-hint hotspot" onclick="goScreen(3)">
+            <div class="play-btn">▶</div>
+            <div class="vh-text">🎤 开始语音导航：法学楼 B 座</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="scr3">
+        <div class="nav-active-header">
+          <div class="dest">📍 法学楼 B 座</div>
+          <div class="eta">预计步行 3 分钟 · 约 320m</div>
+        </div>
+        <div class="nav-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-desc">从<strong>图书馆正门</strong>出发，沿主路向北步行约 80 米</div>
+            <div class="step-photo">🚪</div>
+            <div class="step-hint">💡 图书馆正门有红色立柱，你不会错过</div>
+          </div>
+        </div>
+        <div class="nav-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-desc">看到<strong>连廊入口</strong>后右转，穿过连廊</div>
+            <div class="step-photo">🏗️</div>
+            <div class="step-hint">💡 连廊入口上方有「法学院 →」指示牌</div>
+          </div>
+        </div>
+        <div class="nav-step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-desc">出连廊后右转约 50 米，看到<strong>红色雕塑</strong></div>
+            <div class="step-photo">🗿</div>
+            <div class="step-hint">💡 雕塑左侧就是 B 座入口，有玻璃门和「法学院」标识</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Bar -->
+      <div class="tab-bar">
+        <div class="tab-item active">🏠<span>首页</span></div>
+        <div class="tab-item">🔍<span>搜索</span></div>
+        <div class="tab-item">🧭<span>导航</span></div>
+        <div class="tab-item">👤<span>我的</span></div>
+      </div>
+    </div>
+  </div>
+  <button class="arrow-btn next" onclick="nextScreen()">▸</button>
+</div>
+
+<div class="nav-dots" style="margin-top:20px">
+  <span class="nav-dot active" onclick="goScreen(0)"></span>
+  <span class="nav-dot" onclick="goScreen(1)"></span>
+  <span class="nav-dot" onclick="goScreen(2)"></span>
+  <span class="nav-dot" onclick="goScreen(3)"></span>
+</div>
+<div style="color:#888;font-size:12px;margin-top:8px">💡 点击手机屏幕中的卡片和按钮进行交互</div>
+
+<script>
+let currentScreen = 0;
+const totalScreens = 4;
+
+function goScreen(n){
+  currentScreen = n;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('scr'+n).classList.add('active');
+  document.querySelectorAll('.nav-dot').forEach((d,i)=>d.classList.toggle('active',i===n));
+  document.querySelectorAll('.toolbar .dot').forEach((d,i)=>d.classList.toggle('active',i===n));
+  document.getElementById('backBtn').classList.toggle('show',n>0);
+  document.getElementById('navTitle').textContent = ['路标','搜索','法学楼 B 座','实景导航'][n];
+  document.querySelectorAll('.tab-item').forEach((t,i)=>t.classList.toggle('active',i===n));
+}
+
+function nextScreen(){ if(currentScreen<totalScreens-1) goScreen(currentScreen+1); }
+function prevScreen(){ if(currentScreen>0) goScreen(currentScreen-1); }
+function goBack(){
+  if(currentScreen===3) goScreen(2);
+  else if(currentScreen===2) goScreen(0);
+  else if(currentScreen===1) goScreen(0);
+  else goScreen(0);
+}
+
+// Keyboard navigation
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') nextScreen();
+  if(e.key==='ArrowLeft') prevScreen();
+});
+</script>
+</body>
+</html>

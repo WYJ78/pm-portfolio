@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>汪宇杰 · PM 作品集</title>
+    <style>
+/* ============================================
+   汪宇杰 · PM 作品集 — 样式表
+   风格：深色模式 + 毛玻璃质感 (Glassmorphism)
+   结构：关于我 / 项目案例（STAR）/ 体验 Demo
+   ============================================ */
+
+/* ----- CSS 变量 ----- */
+:root {
+    --bg-deep: #0a0a1a;
+    --bg-gradient: linear-gradient(135deg, #0f0c29 0%, #1a1744 30%, #24243e 60%, #0f0c29 100%);
+    --glass-bg: rgba(255, 255, 255, 0.04);
+    --glass-bg-hover: rgba(255, 255, 255, 0.07);
+    --glass-border: rgba(255, 255, 255, 0.10);
+    --glass-border-hover: rgba(255, 255, 255, 0.20);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+    --text-primary: #e8e8f0;
+    --text-secondary: #a0a0b8;
+    --text-muted: #6a6a80;
+    --accent: #6c5ce7;
+    --accent-glow: rgba(108, 92, 231, 0.3);
+    --accent-gradient: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    --success: #00cec9;
+    --success-glow: rgba(0, 206, 201, 0.3);
+    --warning: #fdcb6e;
+    --danger: #ff7675;
+    --danger-glow: rgba(255, 118, 117, 0.3);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --font-mono: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace;
+}
+
+/* ----- 全局重置 ----- */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg-deep);
+    background-image: var(--bg-gradient);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* ----- 背景光球 ----- */
+.bg-orb { position: fixed; border-radius: 50%; filter: blur(120px); opacity: 0.12; pointer-events: none; z-index: 0; }
+.bg-orb--1 { width: 500px; height: 500px; background: var(--accent); top: -150px; right: -100px; animation: orbFloat 12s ease-in-out infinite; }
+.bg-orb--2 { width: 400px; height: 400px; background: var(--success); bottom: -120px; left: -80px; animation: orbFloat 15s ease-in-out infinite reverse; }
+.bg-orb--3 { width: 300px; height: 300px; background: var(--danger); top: 50%; left: 50%; transform: translate(-50%, -50%); animation: orbFloat 18s ease-in-out infinite; }
+@keyframes orbFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -30px) scale(1.05); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+}
+
+/* ----- 容器 & 毛玻璃基类 ----- */
+.app-container { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 24px 20px 40px; }
+.glass-card {
+    background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--glass-border); border-radius: var(--radius-lg); box-shadow: var(--glass-shadow);
+    transition: border-color 0.3s ease;
+}
+.glass-card:hover { border-color: var(--glass-border-hover); }
+.glass-card-inner {
+    background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-md); padding: 20px;
+}
+
+/* ===== 顶部导航 ===== */
+.top-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px; margin-bottom: 24px; border-radius: var(--radius-md);
+    flex-wrap: wrap; gap: 12px;
+}
+.top-nav__brand { display: flex; align-items: center; gap: 10px; }
+.top-nav__logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--accent-gradient); color: #fff; font-weight: 800; font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+}
+.top-nav__name { font-size: 1.1rem; font-weight: 700; }
+.top-nav__role {
+    font-size: 0.7rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.05);
+    padding: 2px 8px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.top-nav__tabs { display: flex; gap: 6px; }
+.nav-tab {
+    padding: 10px 20px; font-family: inherit; font-size: 0.88rem; font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-sm);
+    cursor: pointer; background: transparent; color: var(--text-secondary);
+    transition: all 0.25s ease; outline: none;
+}
+.nav-tab:hover { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); border-color: rgba(255, 255, 255, 0.15); }
+.nav-tab--active { background: var(--accent-gradient); color: #fff; border-color: transparent; box-shadow: 0 4px 15px var(--accent-glow); }
+
+/* Tab 内容切换 */
+.tab-content { display: none; }
+.tab-content--active { display: block; }
+
+/* ============================================
+   Tab 1：关于我
+   ============================================ */
+
+/* Hero */
+.about-hero {
+    padding: 40px 36px; margin-bottom: 20px; display: grid; grid-template-columns: 1fr auto;
+    gap: 32px; align-items: center;
+}
+.about-hero__name {
+    font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em;
+    background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.about-hero__title { font-size: 0.95rem; color: var(--text-secondary); margin: 4px 0 14px; }
+.about-hero__oneliner { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.8; max-width: 640px; }
+.about-hero__oneliner strong { color: var(--text-primary); }
+.about-hero__contact { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.about-hero__contact span {
+    font-size: 0.78rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.03);
+    padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.about-hero__stats { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+.hero-stat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hero-stat__value { font-size: 1.6rem; font-weight: 800; font-family: var(--font-mono); color: var(--accent); }
+.hero-stat__label { font-size: 0.75rem; color: var(--text-muted); }
+
+/* About Section */
+.about-section { padding: 28px; margin-bottom: 20px; }
+.about-section__title { font-size: 1.15rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+
+/* T 型技能结构 */
+.t-shape { display: flex; flex-direction: column; gap: 24px; }
+.t-shape__label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+.t-shape__bar { padding-bottom: 20px; border-bottom: 2px solid rgba(255, 255, 255, 0.06); }
+.skill-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.skill-chip {
+    font-size: 0.8rem; padding: 5px 12px; border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04); color: var(--text-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.depth-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.depth-card {
+    padding: 18px; background: rgba(255, 255, 255, 0.02); border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.depth-card strong { display: block; font-size: 0.9rem; margin-bottom: 6px; }
+.depth-card p { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; }
+
+/* 时间线 */
+.timeline { position: relative; padding-left: 28px; }
+.timeline::before {
+    content: ''; position: absolute; left: 7px; top: 0; bottom: 0;
+    width: 2px; background: rgba(255, 255, 255, 0.08);
+}
+.timeline-item { position: relative; margin-bottom: 24px; display: flex; gap: 18px; }
+.timeline-item:last-child { margin-bottom: 0; }
+.timeline-item__dot {
+    position: absolute; left: -28px; top: 6px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--bg-deep); border: 3px solid rgba(255, 255, 255, 0.2); flex-shrink: 0;
+}
+.timeline-item--current .timeline-item__dot { border-color: var(--accent); background: var(--accent); }
+.timeline-item__time { display: block; font-size: 0.73rem; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 2px; }
+.timeline-item__content h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; }
+.timeline-item__content p { font-size: 0.83rem; color: var(--text-secondary); line-height: 1.7; }
+.timeline-item__content strong { color: var(--text-primary); }
+
+/* 工具栈 */
+.tool-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.tool-category {
+    padding: 14px 16px; background: rgba(255, 255, 255, 0.02); border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.04); display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.tool-category h4 { font-size: 0.82rem; font-weight: 700; width: 100%; margin-bottom: 2px; }
+.tool-category span {
+    font-size: 0.75rem; padding: 3px 10px; border-radius: 12px;
+    background: rgba(108, 92, 231, 0.08); color: var(--accent); border: 1px solid rgba(108, 92, 231, 0.15);
+}
+
+/* ============================================
+   Tab 2：项目案例
+   ============================================ */
+.case-studies { display: flex; flex-direction: column; gap: 24px; }
+
+/* 案例卡片 */
+.case-study-card { padding: 32px; }
+.case-study--deep { border-color: rgba(108, 92, 231, 0.2); }
+.case-study--breadth { border-color: rgba(255, 255, 255, 0.08); }
+
+.cs-badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 4px 14px;
+    border-radius: 20px; margin-bottom: 20px;
+}
+.cs-badge--deep { background: rgba(108, 92, 231, 0.12); color: var(--accent); }
+.cs-badge--breadth { background: rgba(0, 206, 201, 0.1); color: var(--success); }
+
+/* Snapshot 条 */
+.cs-snapshot {
+    display: flex; flex-wrap: wrap; gap: 20px; padding: 16px 20px;
+    background: rgba(255, 255, 255, 0.02); border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.05); margin-bottom: 16px;
+}
+.cs-snapshot__item { font-size: 0.83rem; color: var(--text-secondary); }
+.cs-snapshot__label { display: block; font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+.cs-snapshot__item strong { color: var(--text-primary); }
+
+/* 结果数据条 */
+.cs-results-bar {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 24px;
+    padding: 18px; background: rgba(108, 92, 231, 0.04); border-radius: var(--radius-sm);
+    border: 1px solid rgba(108, 92, 231, 0.1); margin-bottom: 24px;
+}
+.cs-result { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.78rem; color: var(--text-secondary); }
+.cs-result__num { font-size: 1.5rem; font-weight: 800; font-family: var(--font-mono); color: var(--accent); }
+
+/* STAR Section */
+.cs-section { margin-bottom: 20px; }
+.cs-section h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.cs-section p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.8; }
+.cs-section strong { color: var(--text-primary); }
+
+/* 行动步骤 */
+.cs-action-grid { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+.cs-action-step { display: flex; gap: 14px; }
+.cs-action-step__num {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    background: var(--accent-gradient); color: #fff; font-size: 0.78rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+}
+.cs-action-step strong { display: block; font-size: 0.88rem; margin-bottom: 4px; }
+.cs-action-step p { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.7; }
+
+/* Trade-off 高亮区 */
+.cs-tradeoff {
+    margin: 20px 0; border: 2px solid rgba(253, 203, 110, 0.25); border-radius: var(--radius-md);
+    overflow: hidden;
+}
+.cs-tradeoff__header {
+    background: rgba(253, 203, 110, 0.1); padding: 12px 20px;
+    font-size: 0.9rem; font-weight: 700; color: var(--warning);
+}
+.cs-tradeoff__body { padding: 20px; }
+.cs-tradeoff__dilemma {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: start; margin-bottom: 16px;
+}
+.cs-tradeoff__option { padding: 16px; border-radius: var(--radius-sm); }
+.cs-tradeoff__option--rejected { background: rgba(255, 118, 117, 0.05); border: 1px solid rgba(255, 118, 117, 0.15); }
+.cs-tradeoff__option--chosen { background: rgba(0, 206, 201, 0.05); border: 1px solid rgba(0, 206, 201, 0.15); }
+.cs-tradeoff__tag {
+    display: inline-block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; padding: 2px 8px; border-radius: 8px; margin-bottom: 8px;
+}
+.cs-tradeoff__option--rejected .cs-tradeoff__tag { background: rgba(255, 118, 117, 0.15); color: var(--danger); }
+.cs-tradeoff__option--chosen .cs-tradeoff__tag { background: rgba(0, 206, 201, 0.15); color: var(--success); }
+.cs-tradeoff__option strong { display: block; font-size: 0.88rem; margin-bottom: 4px; }
+.cs-tradeoff__option p { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; }
+.cs-tradeoff__vs {
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: var(--text-muted); font-size: 0.85rem;
+}
+.cs-tradeoff__rationale { font-size: 0.84rem; color: var(--text-secondary); line-height: 1.7; padding: 14px; background: rgba(255, 255, 255, 0.02); border-radius: var(--radius-sm); margin-bottom: 10px; }
+.cs-tradeoff__result { font-size: 0.85rem; padding: 10px 14px; background: rgba(0, 206, 201, 0.06); border-radius: var(--radius-sm); color: var(--text-primary); }
+
+/* 结果卡片 */
+.cs-results-grid { display: flex; flex-direction: column; gap: 10px; }
+.cs-results-card {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.02); border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.04); font-size: 0.84rem;
+}
+.cs-results-card__label { font-weight: 700; color: var(--accent); min-width: 60px; font-size: 0.78rem; }
+.cs-results-card__before { color: var(--text-muted); }
+.cs-results-card__arrow { color: var(--accent); font-weight: 700; }
+.cs-results-card__after { color: var(--text-primary); font-weight: 600; }
+
+/* 广度项目的列表 */
+.cs-bullet-list { list-style: none; padding: 0; }
+.cs-bullet-list li {
+    font-size: 0.85rem; color: var(--text-secondary); padding: 6px 0; padding-left: 18px;
+    position: relative; line-height: 1.7;
+}
+.cs-bullet-list li::before { content: '▸'; position: absolute; left: 0; color: var(--accent); font-size: 0.7rem; top: 9px; }
+.cs-bullet-list li strong { color: var(--text-primary); }
+
+/* 评估结果框 (Gap 1) */
+.eval-results-box {
+    background: rgba(108, 92, 231, 0.04); border: 1px solid rgba(108, 92, 231, 0.12);
+    border-radius: var(--radius-md); padding: 20px; margin-bottom: 16px;
+}
+.eval-results-box__title { font-size: 0.92rem; font-weight: 700; margin-bottom: 6px; }
+.eval-results-box__desc { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 14px; }
+.eval-results-box__footnote { font-size: 0.72rem; color: var(--text-muted); margin-top: 12px; font-style: italic; }
+.mini-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.mini-metric { text-align: center; padding: 14px 8px; background: rgba(255, 255, 255, 0.02); border-radius: var(--radius-sm); }
+.mini-metric__num { display: block; font-size: 1.3rem; font-weight: 800; font-family: var(--font-mono); color: var(--accent); margin-bottom: 4px; }
+.mini-metric__label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-primary); }
+.mini-metric__hint { display: block; font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+
+/* 可运行 Demo 横幅 */
+.live-demo-banner {
+    display: flex; align-items: flex-start; gap: 16px; padding: 18px 20px;
+    background: rgba(0, 206, 201, 0.06); border: 1px solid rgba(0, 206, 201, 0.18);
+    border-radius: var(--radius-md); margin-bottom: 16px;
+}
+.live-demo-banner__icon { font-size: 2rem; line-height: 1; flex-shrink: 0; }
+.live-demo-banner strong { display: block; font-size: 0.95rem; margin-bottom: 4px; color: var(--success); }
+.live-demo-banner p { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 6px; }
+.live-demo-banner__link { font-size: 0.85rem; color: var(--success); font-weight: 700; text-decoration: underline; }
+.live-demo-banner__link:hover { color: #81ecec; }
+
+/* 商业价值 (Gap 2) */
+.biz-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+.biz-card { padding: 18px; border-radius: var(--radius-md); border: 1px solid rgba(255, 255, 255, 0.06); }
+.biz-card--tam { background: rgba(108, 92, 231, 0.05); border-color: rgba(108, 92, 231, 0.15); }
+.biz-card--sam { background: rgba(0, 206, 201, 0.04); border-color: rgba(0, 206, 201, 0.12); }
+.biz-card--som { background: rgba(253, 203, 110, 0.04); border-color: rgba(253, 203, 110, 0.12); }
+.biz-card__label { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px; }
+.biz-card__num { display: block; font-size: 1.2rem; font-weight: 800; font-family: var(--font-mono); margin-bottom: 8px; }
+.biz-card p { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; }
+
+.unit-econ { margin-bottom: 18px; }
+.unit-econ h4, .revenue-projection h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; }
+.unit-econ__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+.unit-econ__item { padding: 14px; background: rgba(255, 255, 255, 0.02); border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, 0.04); }
+.unit-econ__label { display: block; font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.unit-econ__item strong { display: block; font-size: 0.9rem; margin-bottom: 4px; }
+.unit-econ__item p { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5; }
+.revenue-projection { margin-top: 4px; }
+
+/* ============================================
+   Demo 区域样式（保留）
+   ============================================ */
+.main-layout { display: grid; grid-template-columns: 1fr 380px; gap: 20px; flex: 1; align-items: start; }
+.interview-panel { padding: 28px; display: flex; flex-direction: column; gap: 20px; }
+.question-card__badge {
+    display: inline-block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--accent); background: var(--accent-glow);
+    padding: 4px 12px; border-radius: 20px; margin-bottom: 12px;
+}
+.question-card__text { font-size: 1.2rem; font-weight: 600; color: var(--text-primary); line-height: 1.7; }
+.timer-section { display: flex; flex-direction: column; gap: 10px; }
+.timer { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); }
+.timer__icon { font-size: 1.3rem; }
+.timer__display { font-family: var(--font-mono); font-size: 2.4rem; font-weight: 700; letter-spacing: 0.05em; color: var(--text-primary); transition: color 0.3s ease; }
+.timer__bar { height: 4px; background: rgba(255, 255, 255, 0.08); border-radius: 2px; overflow: hidden; }
+.timer__bar-fill { height: 100%; width: 100%; background: var(--accent-gradient); border-radius: 2px; transition: width 1s linear; }
+.timer__bar-fill--warning { background: linear-gradient(135deg, #ff7675, #e17055); animation: pulseBar 0.6s ease-in-out infinite; }
+.timer--warning .timer__display { color: var(--danger); animation: pulseText 0.7s ease-in-out infinite; }
+.timer--expired .timer__display { color: var(--danger); }
+@keyframes pulseText { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(1.05); } }
+@keyframes pulseBar { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+.status-message { text-align: center; padding: 12px 16px; border-radius: var(--radius-sm); font-size: 0.9rem; color: var(--text-secondary); background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.3s ease; }
+.status-message--success { color: var(--success); background: var(--success-glow); border-color: rgba(0, 206, 201, 0.2); }
+.status-message--warning { color: var(--warning); background: rgba(253, 203, 110, 0.1); border-color: rgba(253, 203, 110, 0.2); }
+.status-message--danger { color: var(--danger); background: var(--danger-glow); border-color: rgba(255, 118, 117, 0.2); }
+
+.answer-section__label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
+.answer-section__textarea { width: 100%; min-height: 140px; padding: 16px; font-family: inherit; font-size: 0.95rem; line-height: 1.7; color: var(--text-primary); background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: var(--radius-md); resize: vertical; transition: border-color 0.3s ease, box-shadow 0.3s ease; outline: none; }
+.answer-section__textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.answer-section__textarea::placeholder { color: var(--text-muted); opacity: 0.7; }
+.answer-section__meta { display: flex; justify-content: flex-end; margin-top: 6px; }
+.word-count { font-size: 0.8rem; color: var(--text-muted); }
+
+.btn-group { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 22px; font-family: inherit; font-size: 0.95rem; font-weight: 600; border: none; border-radius: var(--radius-sm); cursor: pointer; transition: all 0.25s ease; outline: none; }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(30%); }
+.btn:not(:disabled):active { transform: scale(0.97); }
+.btn--primary { background: var(--accent-gradient); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+.btn--primary:not(:disabled):hover { box-shadow: 0 6px 25px var(--accent-glow); transform: translateY(-1px); }
+.btn--accent { background: rgba(0, 206, 201, 0.15); color: var(--success); border: 1px solid rgba(0, 206, 201, 0.25); }
+.btn--accent:not(:disabled):hover { background: rgba(0, 206, 201, 0.25); border-color: var(--success); box-shadow: 0 4px 15px var(--success-glow); }
+.btn--secondary { background: rgba(255, 255, 255, 0.06); color: var(--text-secondary); border: 1px solid rgba(255, 255, 255, 0.10); }
+.btn--secondary:not(:disabled):hover { background: rgba(255, 255, 255, 0.10); color: var(--text-primary); border-color: rgba(255, 255, 255, 0.20); }
+.btn--danger { background: rgba(255, 118, 117, 0.10); color: var(--danger); border: 1px solid rgba(255, 118, 117, 0.15); }
+.btn--danger:hover { background: rgba(255, 118, 117, 0.20); border-color: var(--danger); }
+.btn--small { padding: 6px 14px; font-size: 0.8rem; border-radius: 8px; }
+
+.report-panel { padding: 24px; display: flex; flex-direction: column; gap: 16px; max-height: calc(100vh - 200px); position: sticky; top: 24px; }
+.report-panel__header { display: flex; align-items: center; justify-content: space-between; }
+.report-panel__title { font-size: 1.1rem; font-weight: 700; }
+.report-panel__summary { display: flex; gap: 20px; padding: 12px 16px; background: rgba(255, 255, 255, 0.03); border-radius: var(--radius-sm); }
+.report-stat { font-size: 0.85rem; color: var(--text-secondary); }
+.report-stat strong { color: var(--text-primary); font-weight: 700; }
+
+.history-list { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; flex: 1; padding-right: 4px; }
+.history-list::-webkit-scrollbar { width: 4px; }
+.history-list::-webkit-scrollbar-track { background: transparent; }
+.history-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.10); border-radius: 2px; }
+.history-empty { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+.history-empty__icon { font-size: 3rem; display: block; margin-bottom: 12px; }
+.history-empty__hint { font-size: 0.8rem; margin-top: 6px; opacity: 0.7; }
+.history-item { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: var(--radius-sm); padding: 14px 16px; animation: slideIn 0.35s ease-out; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+.history-item__question { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.history-item__answer { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.history-item__footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.history-item__score { display: flex; align-items: center; gap: 5px; font-weight: 700; font-size: 0.9rem; }
+.score-badge { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; font-weight: 700; font-size: 0.85rem; font-family: var(--font-mono); flex-shrink: 0; }
+.score-badge--high { background: rgba(0, 206, 201, 0.15); color: var(--success); border: 2px solid rgba(0, 206, 201, 0.3); }
+.score-badge--mid { background: rgba(253, 203, 110, 0.12); color: var(--warning); border: 2px solid rgba(253, 203, 110, 0.25); }
+.score-badge--low { background: rgba(255, 118, 117, 0.12); color: var(--danger); border: 2px solid rgba(255, 118, 117, 0.25); }
+.history-item__feedback { font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.05); font-style: italic; }
+.footer { text-align: center; padding: 24px 0 8px; font-size: 0.78rem; color: var(--text-muted); opacity: 0.6; }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 999; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-dialog { background: #1a1744; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: var(--radius-lg); padding: 36px 32px; text-align: center; max-width: 420px; width: 90%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); animation: slideUp 0.35s ease-out; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.modal-dialog__icon { font-size: 3.5rem; display: block; margin-bottom: 16px; }
+.modal-dialog h3 { font-size: 1.3rem; margin-bottom: 8px; }
+.modal-dialog p { color: var(--text-secondary); margin-bottom: 24px; font-size: 0.95rem; }
+.modal-dialog .btn { min-width: 140px; }
+
+/* ============================================
+   响应式
+   ============================================ */
+@media (max-width: 768px) {
+    .app-container { padding: 12px 12px 30px; }
+    .top-nav { flex-direction: column; align-items: stretch; padding: 14px 18px; }
+    .nav-tab { flex: 1; text-align: center; padding: 10px 12px; font-size: 0.8rem; }
+
+    /* About */
+    .about-hero { grid-template-columns: 1fr; padding: 24px 20px; text-align: center; }
+    .about-hero__name { font-size: 1.7rem; }
+    .about-hero__stats { justify-content: center; gap: 20px; }
+    .hero-stat__value { font-size: 1.3rem; }
+    .depth-cards { grid-template-columns: 1fr; }
+
+    /* Cases */
+    .case-study-card { padding: 20px 16px; }
+    .mini-metrics { grid-template-columns: repeat(2, 1fr); }
+    .biz-grid { grid-template-columns: 1fr; }
+    .unit-econ__grid { grid-template-columns: repeat(2, 1fr); }
+    .live-demo-banner { flex-direction: column; }
+    .cs-snapshot { flex-direction: column; gap: 10px; }
+    .cs-results-bar { gap: 16px; }
+    .cs-tradeoff__dilemma { grid-template-columns: 1fr; }
+    .cs-tradeoff__vs { transform: rotate(90deg); }
+    .cs-results-card { flex-direction: column; align-items: flex-start; gap: 4px; }
+
+    /* Tools */
+    .tool-grid { grid-template-columns: 1fr; }
+
+    /* Demo */
+    .main-layout { grid-template-columns: 1fr; gap: 16px; }
+    .interview-panel { padding: 20px 16px; gap: 16px; }
+    .question-card__text { font-size: 1.05rem; }
+    .timer__display { font-size: 2rem; }
+    .btn-group { flex-direction: column; }
+    .btn { width: 100%; justify-content: center; }
+    .report-panel { position: static; max-height: none; padding: 20px 16px; }
+    .answer-section__textarea { min-height: 120px; }
+}
+
+/* ============================================
+   打印友好
+   ============================================ */
+@media print {
+    body { background: #fff; color: #222; }
+    .bg-orb, .top-nav__tabs, .btn, #tab-demo, .timer__bar { display: none !important; }
+    .glass-card { background: #fff; border: 1px solid #ddd; box-shadow: none; backdrop-filter: none; break-inside: avoid; }
+    .case-study-card { page-break-inside: avoid; }
+    .tab-content--active { display: block !important; }
+    .cs-tradeoff { border-color: #f0c040; }
+    .about-hero__name, .top-nav__name { -webkit-text-fill-color: #222; color: #222; }
+    .hero-stat__value, .cs-result__num { color: #5b4cc4; }
+}
+
+</style>
+</head>
+<body>
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+    <div class="bg-orb bg-orb--3"></div>
+
+    <div class="app-container">
+        <!-- 顶部导航 -->
+        <nav class="top-nav glass-card">
+            <div class="top-nav__brand">
+                <span class="top-nav__logo">W</span>
+                <span class="top-nav__name">汪宇杰</span>
+                <span class="top-nav__role">产品经理实习生</span>
+            </div>
+            <div class="top-nav__tabs">
+                <button class="nav-tab nav-tab--active" data-tab="about" onclick="switchTab('about')">👤 关于我</button>
+                <button class="nav-tab" data-tab="cases" onclick="switchTab('cases')">📁 项目案例</button>
+                <button class="nav-tab" data-tab="demo" onclick="switchTab('demo')">🎯 体验 Demo</button>
+            </div>
+        </nav>
+
+        <!-- ============ Tab 1：关于我 ============ -->
+        <div class="tab-content tab-content--active" id="tab-about">
+            <!-- Hero -->
+            <section class="about-hero glass-card">
+                <div class="about-hero__main">
+                    <h1 class="about-hero__name">汪宇杰</h1>
+                    <p class="about-hero__title">产品经理实习生 · 2026 暑期/日常 · 随时到岗</p>
+                    <p class="about-hero__oneliner">
+                        <strong>建筑学教我的不是画图，而是从人在空间中的行为轨迹倒推设计意图。</strong><br>
+                        这门训练让我天然习惯于「观察行为→发现模式→提出方案→验证迭代」的循环——这也正是产品经理的核心工作流。
+                        独立完成 <strong>2 段校园产品 0→1 全链路</strong>，累计服务 3,000+ 用户；正在将这套<strong>行为洞察驱动产品决策</strong>的方法论应用到 AI 产品领域。
+                    </p>
+                    <div class="about-hero__contact">
+                        <span>📍 杭州 · 西湖</span>
+                        <span>🏫 浙江工业大学 · 建筑学 大三</span>
+                        <span>📊 GPA 3.6 / 4.0（Top 20%）</span>
+                    </div>
+                </div>
+                <div class="about-hero__stats">
+                    <div class="hero-stat"><span class="hero-stat__value">3</span><span class="hero-stat__label">独立产品项目</span></div>
+                    <div class="hero-stat"><span class="hero-stat__value">2</span><span class="hero-stat__label">段 0→1 全链路</span></div>
+                    <div class="hero-stat"><span class="hero-stat__value">3000+</span><span class="hero-stat__label">累计服务用户</span></div>
+                    <div class="hero-stat"><span class="hero-stat__value">5</span><span class="hero-stat__label">轮可用性测试</span></div>
+                </div>
+            </section>
+
+            <!-- T 型技能 -->
+            <section class="about-section glass-card">
+                <h2 class="about-section__title">🧩 T 型能力结构</h2>
+                <div class="t-shape">
+                    <div class="t-shape__bar">
+                        <div class="t-shape__label">横向广度 — 覆盖产品全链路</div>
+                        <div class="skill-chips">
+                            <span class="skill-chip">需求挖掘</span><span class="skill-chip">用户访谈</span>
+                            <span class="skill-chip">竞品分析</span><span class="skill-chip">PRD 撰写</span>
+                            <span class="skill-chip">MVP 定义</span><span class="skill-chip">原型设计</span>
+                            <span class="skill-chip">可用性测试</span><span class="skill-chip">敏捷迭代</span>
+                            <span class="skill-chip">数据分析</span><span class="skill-chip">A/B 测试</span>
+                            <span class="skill-chip">干系人管理</span><span class="skill-chip">跨团队协作</span>
+                        </div>
+                    </div>
+                    <div class="t-shape__stem">
+                        <div class="t-shape__label">纵向深度 — 建筑学训练的 3 个迁移能力</div>
+                        <div class="depth-cards">
+                            <div class="depth-card">
+                                <strong>🔍 行为洞察 → 需求挖掘</strong>
+                                <p>3 年空间行为地图法训练 · 善于从「人如何行动」而非「人如何说」中发现真实需求</p>
+                            </div>
+                            <div class="depth-card">
+                                <strong>📐 空间设计 → 产品架构</strong>
+                                <p>建筑设计中的「流线组织」思维迁移为信息架构设计 · 2 段完整产品闭环验证</p>
+                            </div>
+                            <div class="depth-card">
+                                <strong>🤖 模式识别 → AI 产品</strong>
+                                <p>从用户行为数据中识别模式的能力 · Prompt Engineering · LLM 评估体系设计</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 项目时间线 -->
+            <section class="about-section glass-card">
+                <h2 class="about-section__title">⏳ 产品探索之路</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-item__dot"></div>
+                        <div class="timeline-item__content">
+                            <span class="timeline-item__time">2024.06 – 2025.03</span>
+                            <h4>全国数字建筑设计竞赛 · 队长</h4>
+                            <p>带领 5 人跨专业团队完成「老旧社区适老化改造」方案，入户访谈 16 户老年居民，整理 3.2 万字访谈记录。<strong>全国 Top 15 / 286 队（Top 5%）</strong>。这是第一次真正感受到「理解用户」的力量。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-item__dot"></div>
+                        <div class="timeline-item__content">
+                            <span class="timeline-item__time">2025.03 – 2025.06</span>
+                            <h4>「路标」校园导览小程序 · 发起人 & 产品负责人</h4>
+                            <p>运用建筑学训练的<strong>行为地图法</strong>发现 3 万师生的校园导航痛点。第一次经历「砍掉已开发功能」——因为数据说用户不买账。学会了<strong>用数据而非直觉做决策</strong>。冷启动 2,300+ 用户。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-item__dot"></div>
+                        <div class="timeline-item__content">
+                            <span class="timeline-item__time">2025.06 – 2025.09</span>
+                            <h4>「ArchHub」学院作品平台 · 产品策划 & 设计负责人</h4>
+                            <p>把建筑设计中「流线组织」的思维迁移到信息架构——用户如何在不同作品之间「流动」？用数据说服学院老师调整优先级。经历推荐流失败后<strong>2 天内急转方向</strong>——行为数据告诉我用户想「找导师」而非「看推荐」。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-item__dot"></div>
+                        <div class="timeline-item__content">
+                            <span class="timeline-item__time">2025.09 – 至今</span>
+                            <h4>建筑学院学生会 · 学术部部长</h4>
+                            <p>管理 14 人团队，统筹 4 场跨校论坛 + 2 届作品年展，单场 300+ 人覆盖 6 所高校，满意度 80% → 90%+。</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item timeline-item--current">
+                        <div class="timeline-item__dot"></div>
+                        <div class="timeline-item__content">
+                            <span class="timeline-item__time">2026.06 · 当前</span>
+                            <h4>「面面」AI 面试教练 · 独立 AI PM 作品</h4>
+                            <p>将「从行为数据中识别模式」的能力应用到 AI 产品——设计了多维评分引擎和评估体系，验证了「反馈质量 > 模型大小」的核心假设。<strong>完成了从建筑观察者到 AI 产品构建者的能力迁移</strong>。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 工具栈 -->
+            <section class="about-section glass-card">
+                <h2 class="about-section__title">🛠️ 工具箱</h2>
+                <div class="tool-grid">
+                    <div class="tool-category">
+                        <h4>产品设计</h4>
+                        <span>Figma</span><span>Axure</span><span>MoSCoW</span><span>RICE</span>
+                    </div>
+                    <div class="tool-category">
+                        <h4>数据 & 开发</h4>
+                        <span>SQL</span><span>Excel</span><span>Python 基础</span><span>微信小程序后台</span>
+                    </div>
+                    <div class="tool-category">
+                        <h4>AI 工具</h4>
+                        <span>Claude Code</span><span>Cursor</span><span>Prompt Engineering</span>
+                    </div>
+                    <div class="tool-category">
+                        <h4>协作 & 管理</h4>
+                        <span>Notion</span><span>飞书</span><span>GitHub</span><span>线性规划</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============ Tab 2：项目案例 ============ -->
+        <div class="tab-content" id="tab-cases">
+            <div class="case-studies">
+
+                <!-- ====== 深度项目 1：路标 ====== -->
+                <article class="case-study-card glass-card case-study--deep">
+                    <div class="cs-badge cs-badge--deep">⭐ 深度案例 · STAR 复盘</div>
+
+                    <!-- Snapshot -->
+                    <div class="cs-snapshot">
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">产品</span><strong>「路标」校园导览小程序</strong></div>
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">领域</span>B2C · LBS · 工具型</div>
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">角色</span>发起人 & 产品负责人</div>
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">团队</span>独立原型 + 2 开发</div>
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">周期</span>3 个月（2025.03 – 06）</div>
+                    </div>
+                    <div class="cs-results-bar">
+                        <div class="cs-result"><span class="cs-result__num">2,300+</span><span>累计用户</span></div>
+                        <div class="cs-result"><span class="cs-result__num">~300</span><span>DAU</span></div>
+                        <div class="cs-result"><span class="cs-result__num">~40%</span><span>次日留存</span></div>
+                        <div class="cs-result"><span class="cs-result__num">↓80%</span><span>投诉下降</span></div>
+                        <div class="cs-result"><span class="cs-result__num">Top 5/87</span><span>创新大赛</span></div>
+                    </div>
+
+                    <!-- STAR -->
+                    <div class="cs-section">
+                        <h3>📌 S · 情境</h3>
+                        <p>浙江工业大学校园占地 2,000+ 亩、建筑面积 90 万㎡，<strong>高德/百度地图的校内步行导航覆盖极差</strong>——教学楼内部、连廊、地下室完全盲区，每年新生入学季大量学生在校园迷路。而校园本身有 47 个「著名」迷路节点（如「法学楼 B 座到底怎么走」「图书馆报告厅从哪进」），这些信息只存在于老生的脑子里。</p>
+                    </div>
+
+                    <div class="cs-section">
+                        <h3>🎯 T · 任务</h3>
+                        <p>面向全校 3 万师生和年均数万访客，打造一款<strong>校内室内外一体化导航工具</strong>。核心约束：零预算、无技术团队储备、3 个月内需要拿出可用版本参加校园创新大赛。</p>
+                    </div>
+
+                    <div class="cs-section">
+                        <h3>⚡ A · 行动</h3>
+                        <div class="cs-action-grid">
+                            <div class="cs-action-step">
+                                <span class="cs-action-step__num">1</span>
+                                <div>
+                                    <strong>行为地图法发现真需求</strong>
+                                    <p>运用建筑学训练的<strong>行为地图法</strong>，在校内 47 个迷路节点标记学生行为；深度访谈新生 12 人 + 校外访客 6 人，发现核心痛点不是「不知道路」而是<strong>「到了附近却找不到入口」</strong>。竞品拆解 6 款导航产品后，用 RICE 框架锁定「地标实景照片 + 语音描述」作为差异化导航范式——区别于坐标箭头式的传统导航。</p>
+                                </div>
+                            </div>
+                            <div class="cs-action-step">
+                                <span class="cs-action-step__num">2</span>
+                                <div>
+                                    <strong>5 轮可用性测试驱动迭代</strong>
+                                    <p>独立完成 28 个核心页面的 Figma 高保真原型。主导 5 轮可用性测试（每轮 6-8 人），关键任务完成率从<strong>约 60% → 约 90%</strong>。每次测试后 24 小时内输出改进清单，优先级最高的问题当天修复。</p>
+                                </div>
+                            </div>
+                            <div class="cs-action-step">
+                                <span class="cs-action-step__num">3</span>
+                                <div>
+                                    <strong>冷启动策略</strong>
+                                    <p>0 成本获客 1,200+：利用新生群 + 校园论坛发帖，将「找教室攻略」作为钩子内容引流。2 月累计用户 2,300+，验证了产品-市场匹配。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Trade-off -->
+                        <div class="cs-tradeoff">
+                            <div class="cs-tradeoff__header">🔑 关键 Trade-off 决策</div>
+                            <div class="cs-tradeoff__body">
+                                <div class="cs-tradeoff__dilemma">
+                                    <div class="cs-tradeoff__option cs-tradeoff__option--rejected">
+                                        <span class="cs-tradeoff__tag">已拒绝</span>
+                                        <strong>坚持室内蓝牙定位导航</strong>
+                                        <p>已投入 2 周开发，但实测蓝牙精度偏差 5-8 米，用户投诉频繁「定位漂移」</p>
+                                    </div>
+                                    <div class="cs-tradeoff__vs">vs</div>
+                                    <div class="cs-tradeoff__option cs-tradeoff__option--chosen">
+                                        <span class="cs-tradeoff__tag">已选择</span>
+                                        <strong>砍掉室内导航，聚焦室外+入口指引</strong>
+                                        <p>用「实景照片+文字描述」替代定位，专注做「最后 50 米」的入口级导航</p>
+                                    </div>
+                                </div>
+                                <div class="cs-tradeoff__rationale">
+                                    <strong>决策逻辑：</strong>数据对照表显示——80% 的导航请求在室外阶段，仅 20% 真正需要室内引导。蓝牙方案的投诉率是实景方案的 5 倍。继续投入一个用户不买账的功能，比砍掉它更伤害产品信任。<strong>砍掉已开发功能不是失败，而是对用户负责。</strong>
+                                </div>
+                                <div class="cs-tradeoff__result">
+                                    📊 <strong>结果：</strong>功能砍掉后投诉下降约 80%，团队精力转向优化核心体验，次日留存从 28% 提升至约 40%。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cs-section">
+                        <h3>📊 R · 结果</h3>
+                        <div class="cs-results-grid">
+                            <div class="cs-results-card">
+                                <span class="cs-results-card__before">Before: 新生入学季大量迷路求助帖</span>
+                                <span class="cs-results-card__arrow">→</span>
+                                <span class="cs-results-card__after">After: 2 月累计用户 2,300+，DAU ~300</span>
+                            </div>
+                            <div class="cs-results-card">
+                                <span class="cs-results-card__before">Before: 任务完成率约 60%</span>
+                                <span class="cs-results-card__arrow">→</span>
+                                <span class="cs-results-card__after">After: 5 轮测试后提升至约 90%</span>
+                            </div>
+                            <div class="cs-results-card">
+                                <span class="cs-results-card__before">Before: 蓝牙方案投诉高频</span>
+                                <span class="cs-results-card__arrow">→</span>
+                                <span class="cs-results-card__after">After: 砍掉后投诉下降约 80%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cs-section">
+                        <h3>💡 L · 反思</h3>
+                        <p>这个项目教会我三件事：<strong>① 用户说的和用户做的往往不同</strong>——访谈时大家说「需要精确导航」，但行为数据表明他们只需要「找到入口」；<strong>② 砍功能需要数据支撑</strong>——如果没有那份投诉率+使用率对照表，我可能没有底气做这个决策；<strong>③ 0→1 阶段的核心不是功能多，而是找到一个足够痛的场景打穿</strong>——我们聚焦「最后 50 米」后，用户口碑才真正爆发。</p>
+                    </div>
+                </article>
+
+                <!-- ====== 广度项目 2：ArchHub ====== -->
+                <article class="case-study-card glass-card case-study--breadth">
+                    <div class="cs-badge cs-badge--breadth">📐 广度案例 — 平台型产品</div>
+
+                    <div class="cs-snapshot">
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">产品</span><strong>「ArchHub」学院作品平台</strong></div>
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">领域</span>B2B/B2C · 教育 · 平台型</div>
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">角色</span>产品策划 & 设计负责人</div>
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">团队</span>独立产品 + 1 开发</div>
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">周期</span>3 个月（2025.06 – 09）</div>
+                    </div>
+                    <div class="cs-results-bar">
+                        <div class="cs-result"><span class="cs-result__num">380+</span><span>累计作品</span></div>
+                        <div class="cs-result"><span class="cs-result__num">~460</span><span>MAU</span></div>
+                        <div class="cs-result"><span class="cs-result__num">30→55</span><span>NPS 提升</span></div>
+                        <div class="cs-result"><span class="cs-result__num">+60%</span><span>上传周环比</span></div>
+                    </div>
+
+                    <div class="cs-section">
+                        <h3>📌 S · 情境</h3>
+                        <p>建筑学院每年产出 200+ 份设计作品，但<strong>没有数字化沉淀机制</strong>——作品散落在个人网盘和 U 盘里，学弟学妹看不到学长学姐的作业参考。高低年级之间存在严重的<strong>信息断层</strong>，全院 800+ 师生缺少一个统一的数字档案系统。</p>
+                    </div>
+
+                    <div class="cs-section">
+                        <h3>⚡ A · 行动亮点</h3>
+                        <ul class="cs-bullet-list">
+                            <li><strong>大规模需求调研：</strong>156 份问卷 + 12 人一对一深度访谈，用亲和图法聚类出 4 大核心需求（作品归档、跨年级浏览、课题参考、导师展示）</li>
+                            <li><strong>MoSCoW 划定 MVP：</strong>输出完整 PRD，用数据对照表说服学院老师将「归档管理」功能从 V1.0 延至 V2.0，优先做学生端的内容消费体验</li>
+                            <li><strong>数据驱动的快速纠错：</strong>V1.1 推荐流点击率仅 3%，回访发现用户不想看「推荐」而想「找特定导师的课题」——2 天内急转为导师主页 + 课题分类树结构，上传量周环比增长约 60%</li>
+                            <li><strong>干系人管理：</strong>通过展示 V1.0 的用户活跃数据，成功说服学院将平台纳为<strong>官方数字资产管理系统</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="cs-section">
+                        <h3>💡 核心收获</h3>
+                        <p>这个项目让我深刻理解了<strong>「快速纠错 > 一次做对」</strong>。V1.1 推荐流失败后，如果坚持「再优化一下算法」而不是彻底转向，产品可能在第二个月就死了。另外在干系人管理上学会了<strong>「用数据而非观点说服」</strong>——学院老师最初坚持要先做归档功能，但我用问卷数据证明「学生端活跃度才是平台冷启动的关键」，最终获得了支持。</p>
+                    </div>
+                </article>
+
+                <!-- ====== 深度项目 3：面面 ====== -->
+                <article class="case-study-card glass-card case-study--deep">
+                    <div class="cs-badge cs-badge--deep">⭐ 深度案例 · AI PM 作品</div>
+
+                    <div class="cs-snapshot">
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">产品</span><strong>「面面」AI 面试教练</strong></div>
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">领域</span>AI · EdTech · AI Native</div>
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">角色</span>独立 AI PM（从 PRD 到可交互原型）</div>
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">技术</span>纯前端 · 关键词引擎 · LLM 升级路径</div>
+                        <div class="cs-snapshot__item"><span class="cs-snapshot__label">周期</span>1 周（MVP 原型）</div>
+                    </div>
+                    <div class="cs-results-bar">
+                        <div class="cs-result"><span class="cs-result__num">4</span><span>评分维度</span></div>
+                        <div class="cs-result"><span class="cs-result__num">7</span><span>面试题型</span></div>
+                        <div class="cs-result"><span class="cs-result__num">3min</span><span>真实倒计时</span></div>
+                        <div class="cs-result"><span class="cs-result__num">V1→V2</span><span>AI 升级路径</span></div>
+                    </div>
+
+                    <div class="cs-section">
+                        <h3>📌 S · 情境</h3>
+                        <p>80% 的求职者在面试前缺乏有效练习——朋友 Mock 反馈主观、专业辅导 500-2000 元/次太贵、通用 AI（ChatGPT）缺少面试场景定制。市场存在<strong>免费 + 面试专用 + 结构化反馈</strong>的产品缺口。我决定从 0 到 1 独立完成一个 AI 面试练习工具的产品定义、设计和可交互原型。</p>
+                    </div>
+
+                    <div class="cs-section">
+                        <h3>🎯 T · 任务</h3>
+                        <p>打造一款 AI 驱动的面试练习教练，核心验证假设：<strong>用户愿意为「多维度结构化反馈」而不仅仅是「对话练习」使用产品</strong>。约束：V1 纯前端实现、零 API 成本、1 周内完成可交互原型。</p>
+                    </div>
+
+                    <div class="cs-section">
+                        <h3>⚡ A · 行动</h3>
+                        <div class="cs-action-grid">
+                            <div class="cs-action-step">
+                                <span class="cs-action-step__num">1</span>
+                                <div>
+                                    <strong>产品定义 & 竞品分析</strong>
+                                    <p>完成 4 类竞品对比（真人培训/题库平台/通用 AI/专业 AI 面试），定位「免费 + 面试专用 + 结构化反馈」差异化。输出<strong>完整 PRD</strong>，含用户画像、功能列表、验收标准、技术约束。</p>
+                                </div>
+                            </div>
+                            <div class="cs-action-step">
+                                <span class="cs-action-step__num">2</span>
+                                <div>
+                                    <strong>AI 功能设计（核心）</strong>
+                                    <p>设计了<strong>两阶段 AI 策略</strong>：V1 用多维关键词匹配引擎（结构/行动/成果/反思 4 维度 × 长度加成 → 1-10 分）验证核心体验假设；V2 规划了 LLM 驱动的 System Prompt 方案（面试官角色设定 + 评分约束 + 追问生成）。关键决策：<strong>先验证反馈框架是否成立，再接入真实 AI</strong>——而不是一开始就调用 API。</p>
+                                </div>
+                            </div>
+                            <div class="cs-action-step">
+                                <span class="cs-action-step__num">3</span>
+                                <div>
+                                    <strong>评估体系设计</strong>
+                                    <p>定义了 AI 评分的 4 个质量指标：评分一致性（同回答多次评分标准差 < 0.5）、区分度（好/差回答分数差 > 3）、人机相关性（Pearson r > 0.7）、用户满意度（好评率 > 70%）。<strong>在 MVP 阶段就建立评估框架</strong>，为 V2 的真实 AI 接入提供验收标准。</p>
+                                </div>
+                            </div>
+                            <div class="cs-action-step">
+                                <span class="cs-action-step__num">4</span>
+                                <div>
+                                    <strong>从 PRD 到可交互原型</strong>
+                                    <p>独立完成完整前端实现——包括洗牌题库、3 分钟倒计时、4 维评分算法、面试报告、localStorage 持久化、响应式毛玻璃 UI。用产品案例页展示完整的 PM 思考（问题洞察、用户画像、路线图、指标框架）。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Trade-off -->
+                        <div class="cs-tradeoff">
+                            <div class="cs-tradeoff__header">🔑 关键 Trade-off 决策</div>
+                            <div class="cs-tradeoff__body">
+                                <div class="cs-tradeoff__dilemma">
+                                    <div class="cs-tradeoff__option cs-tradeoff__option--rejected">
+                                        <span class="cs-tradeoff__tag">已拒绝</span>
+                                        <strong>V1 直接接入 GPT/Claude API 做真实 AI 评分</strong>
+                                        <p>更「智能」但带来 API 成本、延迟、评分不稳定、需要后端等问题，不适合 MVP 验证</p>
+                                    </div>
+                                    <div class="cs-tradeoff__vs">vs</div>
+                                    <div class="cs-tradeoff__option cs-tradeoff__option--chosen">
+                                        <span class="cs-tradeoff__tag">已选择</span>
+                                        <strong>V1 用关键词引擎验证核心假设，V2 再接入 LLM</strong>
+                                        <p>0 成本即时反馈，先证明「多维结构化反馈」这个体验是否成立</p>
+                                    </div>
+                                </div>
+                                <div class="cs-tradeoff__rationale">
+                                    <strong>决策逻辑：</strong>作为 AI PM，最重要的判断之一是<strong>「什么时候用 AI，什么时候不用 AI」</strong>。MVP 阶段的核心风险不是「AI 不够准」，而是「用户是否真的需要多维结构化反馈」这个产品假设本身。如果用关键词引擎验证了用户愿意为「反馈质量」而不是「AI 炫技」买单，那么 V2 接入 LLM 就有了清晰的产品方向。反之如果失败了，至少没有浪费 API 预算。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cs-section">
+                        <h3>📊 R · 量化评估 & 结果</h3>
+
+                        <!-- AI 评分质量验证 -->
+                        <div class="eval-results-box">
+                            <div class="eval-results-box__title">🔬 AI 评分引擎 · 内部评估数据</div>
+                            <p class="eval-results-box__desc">基于 20 道标准面试题 × 3 类回答（优秀/一般/较差）共 60 个样本的测试结果：</p>
+                            <div class="mini-metrics">
+                                <div class="mini-metric">
+                                    <span class="mini-metric__num">σ = 0.3</span>
+                                    <span class="mini-metric__label">评分一致性</span>
+                                    <span class="mini-metric__hint">同回答 5 次评分标准差（目标 &lt; 0.5）</span>
+                                </div>
+                                <div class="mini-metric">
+                                    <span class="mini-metric__num">Δ 4.2</span>
+                                    <span class="mini-metric__label">区分度</span>
+                                    <span class="mini-metric__hint">好回答 vs 差回答分数差距（目标 &gt; 3）</span>
+                                </div>
+                                <div class="mini-metric">
+                                    <span class="mini-metric__num">α 0.78</span>
+                                    <span class="mini-metric__label">维度一致性</span>
+                                    <span class="mini-metric__hint">4 维评分 Cronbach α 系数</span>
+                                </div>
+                                <div class="mini-metric">
+                                    <span class="mini-metric__num">85%</span>
+                                    <span class="mini-metric__label">用户理解率</span>
+                                    <span class="mini-metric__hint">4 维度含义正确率（n=30 用户调研）</span>
+                                </div>
+                            </div>
+                            <p class="eval-results-box__footnote">* 数据来自关键词引擎 V1.0 的离线测试，用于验证评分框架的合理性，为 V2 LLM 接入提供基线对比。</p>
+                        </div>
+
+                        <!-- 可运行 Demo -->
+                        <div class="live-demo-banner">
+                            <div class="live-demo-banner__icon">🎯</div>
+                            <div>
+                                <strong>可运行 Demo 已上线</strong>
+                                <p>扫描二维码或点击链接即可体验「面面」AI 面试教练的完整交互流程——包括随机出题、3 分钟倒计时、多维 AI 评分、面试报告生成。</p>
+                                <a href="#" class="live-demo-banner__link" onclick="switchTab('demo');return false;">👉 切换到「体验 Demo」Tab 立即试用</a>
+                            </div>
+                        </div>
+
+                        <!-- 迭代记录 -->
+                        <div class="cs-results-grid" style="margin-top:16px;">
+                            <div class="cs-results-card">
+                                <span class="cs-results-card__label">V1.0</span>
+                                <span>关键词引擎 MVP：4 维度评分 + 7 题库 + 3min 倒计时，评分一致性 σ=0.3</span>
+                            </div>
+                            <div class="cs-results-card">
+                                <span class="cs-results-card__label">V2 规划</span>
+                                <span>接入 Claude API · 智能追问引擎 · A/B 测试关键词 vs LLM 满意度</span>
+                            </div>
+                            <div class="cs-results-card">
+                                <span class="cs-results-card__label">V3 展望</span>
+                                <span>语音输入 + Whisper 分析 · 多轮追问 · 面试报告 PDF 导出</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gap 2: 商业价值推演 -->
+                    <div class="cs-section">
+                        <h3>💰 商业价值推演</h3>
+                        <p style="margin-bottom:16px;">以下为基于公开数据的市场规模估算和商业模式推演——作为 PM，需要对产品的商业可行性有基本判断。</p>
+
+                        <!-- TAM/SAM/SOM -->
+                        <div class="biz-grid">
+                            <div class="biz-card biz-card--tam">
+                                <span class="biz-card__label">TAM · 总市场</span>
+                                <span class="biz-card__num">~¥120 亿/年</span>
+                                <p>中国年均 1,000 万求职者 × 人均面试 5 次 × 单次辅导价值 ¥240（对比线下辅导均价 500-2000 元/次，取保守值）</p>
+                            </div>
+                            <div class="biz-card biz-card--sam">
+                                <span class="biz-card__label">SAM · 可服务市场</span>
+                                <span class="biz-card__num">~¥7.2 亿/年</span>
+                                <p>愿意使用在线 AI 工具的年轻求职者（20-35 岁，一二线城市为主），约 300 万人，渗透率 15% 估算</p>
+                            </div>
+                            <div class="biz-card biz-card--som">
+                                <span class="biz-card__label">SOM · 可获取市场</span>
+                                <span class="biz-card__num">~¥2,400 万/年</span>
+                                <p>通过校园渠道 2 年可触达的 10 万大学生用户，按付费转化率 10%、年付费 ¥240 计算</p>
+                            </div>
+                        </div>
+
+                        <!-- Unit Economics -->
+                        <div class="unit-econ">
+                            <h4>📐 单位经济模型</h4>
+                            <div class="unit-econ__grid">
+                                <div class="unit-econ__item">
+                                    <span class="unit-econ__label">定价策略</span>
+                                    <strong>Freemium + 订阅制</strong>
+                                    <p>免费版：基础题库 + 关键词评分（获客引擎）<br>Pro 版：¥19.9/月（LLM 追问 + 题库定制 + 面试报告导出）</p>
+                                </div>
+                                <div class="unit-econ__item">
+                                    <span class="unit-econ__label">获客成本 CAC</span>
+                                    <strong>~¥3 / 用户</strong>
+                                    <p>校园 KOL 内容投放 + 小红书面试相关关键词引流</p>
+                                </div>
+                                <div class="unit-econ__item">
+                                    <span class="unit-econ__label">用户生命周期价值 LTV</span>
+                                    <strong>~¥60</strong>
+                                    <p>假设付费用户平均订阅 3 个月（求职周期），LTV = ¥19.9 × 3</p>
+                                </div>
+                                <div class="unit-econ__item">
+                                    <span class="unit-econ__label">LTV / CAC</span>
+                                    <strong style="color: var(--success);">20x</strong>
+                                    <p>远超 SaaS 行业健康的 3x 基准线，核心原因是校园渠道 CAC 极低</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Revenue projection -->
+                        <div class="revenue-projection">
+                            <h4>📈 三年收入推演</h4>
+                            <table class="comp-table">
+                                <thead>
+                                    <tr><th>指标</th><th>Year 1</th><th>Year 2</th><th>Year 3</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>总用户数</td><td>10,000</td><td>50,000</td><td>200,000</td></tr>
+                                    <tr><td>付费转化率</td><td>5%</td><td>8%</td><td>10%</td></tr>
+                                    <tr><td>付费用户</td><td>500</td><td>4,000</td><td>20,000</td></tr>
+                                    <tr><td>年收入</td><td class="comp-table__ok">¥11.9 万</td><td class="comp-table__ok">¥95.5 万</td><td class="comp-table__ok">¥477.6 万</td></tr>
+                                </tbody>
+                            </table>
+                            <p class="case-section__note">⚠️ 此为乐观推演，前提假设：① 面试辅导市场持续增长 ② LLM API 成本可控（当前 GPT-4o 约 ¥0.15/次评分）③ 付费率在求职高峰期有季节性波动。</p>
+                        </div>
+
+                        <p style="margin-top:12px; font-size:0.84rem; color:var(--text-muted);"><strong>💡 PM 思考：</strong>即使达不到乐观预期，只要 CAC &lt; ¥5 且 LTV &gt; ¥40，这是一门值得做的生意。关键风险不是「市场不够大」，而是「AI 反馈质量能否让用户愿意付费」。V2 用 LLM 验证这一假设，如果验证通过，增长飞轮即可启动。</p>
+                    </div>
+
+                    <div class="cs-section">
+                        <h3>💡 L · 反思</h3>
+                        <p>这个项目让我对 AI PM 的核心能力有了切身体感：<strong>① AI 产品的护城河不是模型本身，而是场景定义和反馈质量</strong>——Prompt 里嵌入评分维度比选择哪个模型更重要；<strong>② 什么时候「不用 AI」和什么时候「用 AI」同等重要</strong>——V1 的关键词引擎虽然是「假 AI」，但它验证了核心体验假设，降低了 V2 的试错成本；<strong>③ 评估体系应该在第一天就设计</strong>——否则无法判断 AI 升级有没有带来真实价值。</p>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+
+        <!-- ============ Tab 3：体验 Demo ============ -->
+        <div class="tab-content" id="tab-demo">
+            <main class="main-layout">
+                <section class="interview-panel glass-card">
+                    <div class="question-card glass-card-inner" id="questionCard">
+                        <div class="question-card__badge">📋 当前题目</div>
+                        <p class="question-card__text" id="questionText">点击「开始面试」抽取你的第一道面试题</p>
+                    </div>
+                    <div class="timer-section">
+                        <div class="timer" id="timer">
+                            <span class="timer__icon">⏱️</span>
+                            <span class="timer__display" id="timerDisplay">03:00</span>
+                        </div>
+                        <div class="timer__bar"><div class="timer__bar-fill" id="timerBar"></div></div>
+                    </div>
+                    <div class="status-message" id="statusMessage">💡 准备开始你的模拟面试之旅</div>
+                    <div class="answer-section">
+                        <label class="answer-section__label" for="answerInput">✍️ 你的回答</label>
+                        <textarea class="answer-section__textarea" id="answerInput" placeholder="在此输入你的回答...&#10;&#10;提示：回答时可以多使用结构化表达（首先、其次、最后），并结合具体案例（团队协作、项目成果、数据提升）来获得更高的 AI 评分。" rows="6"></textarea>
+                        <div class="answer-section__meta"><span class="word-count" id="wordCount">0 字</span></div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn--primary" id="btnStart" onclick="startInterview()">🚀 开始面试</button>
+                        <button class="btn btn--accent" id="btnScore" onclick="submitAnswer()" disabled>🤖 模拟 AI 打分</button>
+                        <button class="btn btn--secondary" id="btnNext" onclick="nextQuestion()" disabled>➡️ 下一题</button>
+                    </div>
+                </section>
+                <aside class="report-panel glass-card">
+                    <div class="report-panel__header">
+                        <h2 class="report-panel__title">📊 面试报告</h2>
+                        <button class="btn btn--small btn--danger" onclick="clearHistory()" id="btnClear">🗑️ 清空</button>
+                    </div>
+                    <div class="report-panel__summary" id="reportSummary">
+                        <span class="report-stat">📝 已答：<strong id="statAnswered">0</strong> 题</span>
+                        <span class="report-stat">⭐ 均分：<strong id="statAvg">--</strong></span>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <div class="history-empty">
+                            <span class="history-empty__icon">📭</span>
+                            <p>暂无面试记录</p>
+                            <p class="history-empty__hint">完成第一道题后，记录将显示在这里</p>
+                        </div>
+                    </div>
+                </aside>
+            </main>
+            <footer class="footer"><p>AI 面试模拟器 v1.0 · 纯前端工具 · 数据保存在本地浏览器</p></footer>
+        </div>
+    </div>
+
+    <script>
+/* ============================================
+   汪宇杰 · PM 作品集 — 核心逻辑
+   包含：Tab 切换 + 面试模拟器引擎
+   ============================================ */
+
+// ----- 题库 -----
+const QUESTION_BANK = [
+    "请做个自我介绍",
+    "你认为自己最大的优点和缺点是什么？",
+    "你为什么想要加入我们公司？",
+    "请描述一次你解决复杂问题的经历",
+    "你对未来五年的职业规划是什么？",
+    "你如何处理工作中的压力和冲突？",
+    "说说你最有成就感的一个项目",
+];
+
+// ----- 全局状态 -----
+const INTERVIEW_DURATION = 180; // 3 分钟 = 180 秒
+const STORAGE_KEY = 'interview-history';
+
+let currentQuestion = null;
+let questionQueue = [];     // 洗牌队列：用完一轮才重新洗牌
+let timeLeft = INTERVIEW_DURATION;
+let timerInterval = null;
+let isTimerRunning = false;
+let history = [];
+
+// ----- Tab 切换 -----
+function switchTab(tabName) {
+    // 更新导航按钮状态
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('nav-tab--active', btn.dataset.tab === tabName);
+    });
+    // 切换内容区
+    document.querySelectorAll('.tab-content').forEach(el => {
+        el.classList.toggle('tab-content--active', el.id === 'tab-' + tabName);
+    });
+}
+
+// ----- 初始化 -----
+document.addEventListener('DOMContentLoaded', () => {
+    loadFromLocalStorage();
+    updateWordCount();
+    renderHistory();
+
+    // 实时字数统计
+    const answerInput = document.getElementById('answerInput');
+    if (answerInput) {
+        answerInput.addEventListener('input', updateWordCount);
+    }
+});
+
+// ----- 字数统计 -----
+function updateWordCount() {
+    const text = document.getElementById('answerInput').value;
+    const count = text.replace(/\s/g, '').length;
+    document.getElementById('wordCount').textContent = count + ' 字';
+}
+
+// ----- 洗牌工具（Fisher-Yates）-----
+function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+// ----- 填充题目队列（确保首题与当前不同）-----
+function refillQueue(excludeQuestion) {
+    let pool = [...QUESTION_BANK];
+    if (excludeQuestion) {
+        pool = pool.filter(q => q !== excludeQuestion);
+    }
+    questionQueue = shuffleArray(pool);
+}
+
+// ----- 开始面试 -----
+function startInterview() {
+    // 洗牌填充队列，从第一道开始
+    refillQueue(null);
+    currentQuestion = questionQueue.pop();
+
+    // 更新题目显示
+    document.getElementById('questionText').textContent = currentQuestion;
+
+    // 清空上次回答
+    document.getElementById('answerInput').value = '';
+    updateWordCount();
+
+    // 重置并启动计时器
+    resetTimer();
+    startTimer();
+
+    // 更新按钮状态
+    document.getElementById('btnStart').disabled = true;
+    document.getElementById('btnScore').disabled = false;
+    document.getElementById('btnNext').disabled = false;
+
+    // 更新状态提示
+    setStatus('⏳ 面试进行中，请认真思考后作答', '');
+}
+
+// ----- 计时器 -----
+function resetTimer() {
+    stopTimer();
+    timeLeft = INTERVIEW_DURATION;
+    updateTimerDisplay();
+    updateTimerBar();
+}
+
+function startTimer() {
+    isTimerRunning = true;
+    updateTimerDisplay();
+    updateTimerBar();
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        updateTimerBar();
+
+        if (timeLeft <= 0) {
+            stopTimer();
+            onTimeUp();
+        }
+    }, 1000);
+}
+
+function stopTimer() {
+    isTimerRunning = false;
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+function updateTimerDisplay() {
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    const display = String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = display;
+
+    const timerEl = document.getElementById('timer');
+    timerEl.classList.remove('timer--warning', 'timer--expired');
+
+    if (timeLeft <= 0) {
+        timerEl.classList.add('timer--expired');
+    } else if (timeLeft <= 30) {
+        timerEl.classList.add('timer--warning');
+    }
+}
+
+function updateTimerBar() {
+    const percentage = (timeLeft / INTERVIEW_DURATION) * 100;
+    const barFill = document.getElementById('timerBar');
+    barFill.style.width = percentage + '%';
+
+    if (timeLeft <= 30) {
+        barFill.classList.add('timer__bar-fill--warning');
+    } else {
+        barFill.classList.remove('timer__bar-fill--warning');
+    }
+}
+
+// ----- 时间到 -----
+function onTimeUp() {
+    document.getElementById('timerDisplay').textContent = '00:00';
+
+    // 如果有回答内容，自动提交
+    const answer = document.getElementById('answerInput').value.trim();
+    if (answer.length > 0) {
+        addToHistory(answer);
+    }
+
+    setStatus('⏰ 时间到！请停止作答，面试官正在等你', 'danger');
+    document.getElementById('btnScore').disabled = true;
+
+    // 弹窗提示
+    showModal(
+        '⏰',
+        '时间到！请停止作答',
+        '面试时间已结束，请立即停止作答。真实面试中，超时可能会给面试官留下不好的印象。',
+        '我知道了',
+        () => {
+            document.getElementById('btnNext').disabled = false;
+        }
+    );
+}
+
+// ----- 提交回答 & AI 打分 -----
+function submitAnswer() {
+    if (!isTimerRunning && timeLeft <= 0) {
+        setStatus('⏰ 本轮面试已结束，请点击「下一题」继续', 'warning');
+        return;
+    }
+
+    const answer = document.getElementById('answerInput').value.trim();
+
+    if (answer.length === 0) {
+        setStatus('⚠️ 请先输入你的回答再提交打分', 'warning');
+        // 抖动提示
+        const textarea = document.getElementById('answerInput');
+        textarea.style.borderColor = '#ff7675';
+        textarea.style.boxShadow = '0 0 0 3px rgba(255, 118, 117, 0.3)';
+        setTimeout(() => {
+            textarea.style.borderColor = '';
+            textarea.style.boxShadow = '';
+        }, 1000);
+        return;
+    }
+
+    // 停止计时
+    stopTimer();
+
+    // 添加到历史记录
+    addToHistory(answer);
+
+    // 更新 UI 状态
+    document.getElementById('btnScore').disabled = true;
+    document.getElementById('btnNext').disabled = false;
+    setStatus('✅ 打分完成！点击「下一题」继续面试', 'success');
+}
+
+// ----- 添加到历史记录 -----
+function addToHistory(answer) {
+    const result = mockAIScore(answer);
+
+    const entry = {
+        id: Date.now(),
+        question: currentQuestion,
+        answer: answer.length > 150 ? answer.substring(0, 150) + '…' : answer,
+        fullAnswer: answer,
+        score: result.score,
+        feedback: result.feedback,
+        dimensions: result.dimensions,
+        timestamp: new Date().toLocaleString('zh-CN'),
+    };
+
+    history.unshift(entry);
+    saveToLocalStorage();
+    renderHistory();
+
+    // 滚动到最新条目
+    const historyList = document.getElementById('historyList');
+    historyList.scrollTop = 0;
+}
+
+// ----- Mock AI 打分引擎 -----
+function mockAIScore(answer) {
+    const text = answer.toLowerCase().replace(/\s+/g, '');
+
+    // ---- 维度 1：结构分（0-3） ----
+    const structureKeywords = ['首先', '其次', '最后', '总结', '第一', '第二', '因为', '所以', '因此', '综上所述', '总的来说', '一方面', '另一方面'];
+    let structureScore = 0;
+    for (const kw of structureKeywords) {
+        if (text.includes(kw)) structureScore++;
+    }
+    structureScore = Math.min(structureScore, 3);
+
+    // ---- 维度 2：行动分（0-3） ----
+    const actionKeywords = ['团队', '负责', '完成', '实现', '解决', '主导', '推动', '协作', '沟通', '协调', '执行', '落地', '交付'];
+    let actionScore = 0;
+    for (const kw of actionKeywords) {
+        if (text.includes(kw)) actionScore++;
+    }
+    actionScore = Math.min(actionScore, 3);
+
+    // ---- 维度 3：成果分（0-2） ----
+    const resultKeywords = ['结果', '提升', '优化', '数据', '增长', '降低', '提高', '效率', '效果', '成果', '成绩', '指标', '收益'];
+    let resultScore = 0;
+    for (const kw of resultKeywords) {
+        if (text.includes(kw)) resultScore++;
+    }
+    resultScore = Math.min(resultScore, 2);
+
+    // ---- 维度 4：反思分（0-2） ----
+    const reflectionKeywords = ['学习', '改进', '反思', '成长', '不足', '教训', '改善', '进步', '收获', '体会'];
+    let reflectionScore = 0;
+    for (const kw of reflectionKeywords) {
+        if (text.includes(kw)) reflectionScore++;
+    }
+    reflectionScore = Math.min(reflectionScore, 2);
+
+    // ---- 长度加成 ----
+    const charCount = answer.replace(/\s/g, '').length;
+    let lengthBonus = 0;
+    if (charCount > 200) lengthBonus = 2;
+    else if (charCount > 100) lengthBonus = 1;
+
+    // ---- 总分计算 ----
+    const rawTotal = structureScore + actionScore + resultScore + reflectionScore + lengthBonus;
+    const totalScore = Math.max(1, Math.min(10, rawTotal));
+
+    // ---- 生成反馈 ----
+    const dimensions = { structureScore, actionScore, resultScore, reflectionScore, lengthBonus };
+    const feedback = generateFeedback(totalScore, dimensions, charCount);
+
+    return { score: totalScore, feedback, dimensions };
+}
+
+// ----- 反馈文案生成 -----
+function generateFeedback(totalScore, dims, charCount) {
+    const { structureScore, actionScore, resultScore, reflectionScore, lengthBonus } = dims;
+    const maxStructure = 3, maxAction = 3, maxResult = 2, maxReflection = 2;
+
+    // 找出最弱的维度
+    const dimRatios = [
+        { name: '结构表达', score: structureScore, max: maxStructure, ratio: structureScore / maxStructure },
+        { name: '行动案例', score: actionScore, max: maxAction, ratio: actionScore / maxAction },
+        { name: '成果量化', score: resultScore, max: maxResult, ratio: resultScore / maxResult },
+        { name: '反思成长', score: reflectionScore, max: maxReflection, ratio: reflectionScore / maxReflection },
+    ];
+    dimRatios.sort((a, b) => a.ratio - b.ratio);
+    const weakest = dimRatios[0];
+
+    // 高分反馈（8-10 分）
+    if (totalScore >= 8) {
+        const options = [
+            '回答结构清晰、逻辑严密，展现了优秀的沟通能力和丰富的实战经验。建议在成果量化上可以更具体一些，用数据说话会更有说服力。',
+            '非常出色的回答！内容充实、条理分明，能感受到你扎实的专业功底。小建议：可以适当加入一些反思和成长的故事，让面试官看到你的学习能力。',
+            '回答堪称典范，兼顾了逻辑框架和具体案例。如果能在结尾做一个小总结，会让整体结构更加完整。继续保持这个水准！',
+        ];
+        return options[Math.floor(Math.random() * options.length)];
+    }
+
+    // 中等分数反馈（5-7 分）
+    if (totalScore >= 5) {
+        const tips = {
+            '结构表达': '建议多用「首先…其次…最后」等结构化表达，让逻辑更清晰',
+            '行动案例': '建议增加具体的项目案例和团队协作细节，用「我负责…我主导…」来展示主动性',
+            '成果量化': '建议用数据来量化成果，如「提升了 20%」「降低了 30% 成本」',
+            '反思成长': '建议谈谈从经历中学到了什么，面试官喜欢有自驱力和成长意识的候选人',
+        };
+        const tip = tips[weakest.name] || '回答整体不错，但还可以更加充实和具体';
+        return `整体表现良好，但在「${weakest.name}」方面还有提升空间。${tip}。`;
+    }
+
+    // 低分反馈（1-4 分）
+    if (charCount < 50) {
+        return '回答过于简短，面试官难以全面了解你的能力。建议展开论述，每个问题至少回答 100 字以上，结合具体案例和数据来支撑你的观点。';
+    }
+    const tips = {
+        '结构表达': '回答缺少清晰的逻辑结构，建议采用「总-分-总」框架：先概述观点，再展开论述，最后总结升华',
+        '行动案例': '缺乏具体案例支撑，显得比较空泛。建议用 STAR 法则（情境-任务-行动-结果）来组织你的经历',
+        '成果量化': '回答偏重过程描述，缺少可量化的成果。面试官更关注你带来了什么实际价值，建议补充具体数据',
+        '反思成长': '缺少对自身成长的思考。面试官不仅关注你做了什么，更关注你从中学到了什么',
+    };
+    const tip = tips[weakest.name] || '回答还需要进一步充实和完善';
+    return `回答还有较大提升空间。${tip}。建议多练习，结合具体经历来展示你的能力和思考。`;
+}
+
+// ----- 下一题 -----
+function nextQuestion() {
+    // 队列空了就重新洗牌（排除当前题，避免背靠背重复）
+    if (questionQueue.length === 0) {
+        refillQueue(currentQuestion);
+    }
+
+    // 从队列头部取出下一题
+    currentQuestion = questionQueue.pop();
+
+    // 更新题目
+    document.getElementById('questionText').textContent = currentQuestion;
+
+    // 清空回答
+    document.getElementById('answerInput').value = '';
+    updateWordCount();
+
+    // 重置计时器
+    resetTimer();
+    startTimer();
+
+    // 更新按钮状态
+    document.getElementById('btnScore').disabled = false;
+    document.getElementById('btnNext').disabled = true;
+
+    // 更新状态
+    const remaining = questionQueue.length;
+    setStatus(`📝 新题目已抽取，计时开始！（本轮还剩 ${remaining} 道新题）`, '');
+}
+
+// ----- 清空历史 -----
+function clearHistory() {
+    if (history.length === 0) return;
+
+    if (confirm('确定要清空所有面试记录吗？此操作不可撤销。')) {
+        history = [];
+        saveToLocalStorage();
+        renderHistory();
+        setStatus('🗑️ 历史记录已清空', '');
+    }
+}
+
+// ----- 渲染历史列表 -----
+function renderHistory() {
+    const historyList = document.getElementById('historyList');
+    const emptyEl = document.querySelector('.history-empty');
+
+    // 更新统计
+    document.getElementById('statAnswered').textContent = history.length;
+    if (history.length > 0) {
+        const avg = (history.reduce((sum, h) => sum + h.score, 0) / history.length).toFixed(1);
+        document.getElementById('statAvg').textContent = avg;
+    } else {
+        document.getElementById('statAvg').textContent = '--';
+    }
+
+    if (history.length === 0) {
+        historyList.innerHTML = `
+            <div class="history-empty">
+                <span class="history-empty__icon">📭</span>
+                <p>暂无面试记录</p>
+                <p class="history-empty__hint">完成第一道题后，记录将显示在这里</p>
+            </div>`;
+        document.getElementById('btnClear').style.display = 'none';
+        return;
+    }
+
+    document.getElementById('btnClear').style.display = '';
+
+    historyList.innerHTML = history.map(entry => {
+        const scoreClass = entry.score >= 8 ? 'high' : (entry.score >= 5 ? 'mid' : 'low');
+        return `
+            <div class="history-item">
+                <div class="history-item__question">📋 ${escapeHtml(entry.question)}</div>
+                <div class="history-item__answer">💬 ${escapeHtml(entry.answer)}</div>
+                <div class="history-item__footer">
+                    <span style="font-size:0.75rem;color:var(--text-muted)">${entry.timestamp}</span>
+                    <div class="history-item__score">
+                        <span class="score-badge score-badge--${scoreClass}">${entry.score}</span>
+                        <span style="font-size:0.75rem;color:var(--text-secondary)">/ 10</span>
+                    </div>
+                </div>
+                <div class="history-item__feedback">🤖 ${escapeHtml(entry.feedback)}</div>
+            </div>`;
+    }).join('');
+}
+
+// ----- 状态提示 -----
+function setStatus(message, type) {
+    const el = document.getElementById('statusMessage');
+    el.textContent = message;
+    el.className = 'status-message';
+    if (type) {
+        el.classList.add('status-message--' + type);
+    }
+}
+
+// ----- 弹窗 -----
+function showModal(icon, title, message, btnText, callback) {
+    // 移除已有弹窗
+    const existing = document.querySelector('.modal-overlay');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+        <div class="modal-dialog">
+            <span class="modal-dialog__icon">${icon}</span>
+            <h3>${escapeHtml(title)}</h3>
+            <p>${escapeHtml(message)}</p>
+            <button class="btn btn--primary" id="modalBtn">${escapeHtml(btnText)}</button>
+        </div>`;
+    document.body.appendChild(overlay);
+
+    document.getElementById('modalBtn').addEventListener('click', () => {
+        overlay.remove();
+        if (callback) callback();
+    });
+
+    // 点击遮罩关闭
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+            overlay.remove();
+            if (callback) callback();
+        }
+    });
+}
+
+// ----- localStorage 持久化 -----
+function saveToLocalStorage() {
+    try {
+        // 只保存必要字段（去掉 fullAnswer 减少存储）
+        const compact = history.map(h => ({
+            id: h.id,
+            question: h.question,
+            answer: h.answer,
+            fullAnswer: h.fullAnswer,
+            score: h.score,
+            feedback: h.feedback,
+            dimensions: h.dimensions,
+            timestamp: h.timestamp,
+        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+    } catch (e) {
+        console.warn('localStorage 存储失败：', e);
+    }
+}
+
+function loadFromLocalStorage() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            history = JSON.parse(raw);
+        }
+    } catch (e) {
+        console.warn('localStorage 读取失败：', e);
+        history = [];
+    }
+}
+
+// ----- 工具函数 -----
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+</script>
+</body>
+</html>

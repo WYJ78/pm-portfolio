@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArchHub · 建筑学院作品展示平台 — 原型预览</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f0f0f0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; padding: 40px 20px; }
+  h2 { width: 100%; text-align: center; color: #1B3A5C; margin-bottom: 10px; font-size: 28px; }
+  .subtitle { width: 100%; text-align: center; color: #888; margin-bottom: 30px; font-size: 14px; }
+  .screen-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .screen-label { font-size: 13px; color: #666; font-weight: 600; max-width: 375px; text-align: center; }
+  .phone { width: 375px; height: 700px; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,.15); position: relative; }
+  .wx-nav { height: 44px; background: #fff; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #eee; padding-top: 20px; }
+  .wx-nav .title { font-size: 17px; font-weight: 600; color: #000; }
+  .status-bar { height: 24px; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 12px; color: #000; }
+  .content { height: 632px; overflow-y: auto; }
+  .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 50px; background: #fff; border-top: 1px solid #eee; display: flex; align-items: center; justify-content: space-around; }
+  .bottom-nav .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: #999; }
+  .bottom-nav .nav-item.active { color: #1B3A5C; }
+  .bottom-nav .nav-item .nav-icon { font-size: 18px; }
+
+  /* Screen 1a: V1.1 推荐流（翻车版） */
+  .feed-item { padding: 16px; border-bottom: 1px solid #f0f0f0; display: flex; gap: 12px; }
+  .feed-item .thumb { width: 90px; height: 70px; background: #e8e8e8; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .feed-item .f-info { flex: 1; }
+  .feed-item .f-title { font-size: 14px; font-weight: 600; color: #333; line-height: 1.4; }
+  .feed-item .f-author { font-size: 11px; color: #999; margin-top: 4px; }
+  .feed-item .f-stats { font-size: 11px; color: #bbb; margin-top: 4px; display: flex; gap: 12px; }
+  .bad-metric { background: #ffeaea; color: #c0392b; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; display: inline-block; margin: 4px 16px; }
+
+  /* Screen 1b: V1.2 改版后首页 */
+  .hero-banner { background: linear-gradient(135deg, #1B3A5C, #2a5a8a); padding: 20px 16px; color: #fff; }
+  .hero-banner .hero-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .hero-banner .hero-sub { font-size: 12px; opacity: .8; line-height: 1.5; }
+  .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; margin-top: -20px; }
+  .entry-card { background: #fff; border-radius: 12px; padding: 18px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.08); text-align: center; }
+  .entry-card .e-icon { font-size: 32px; margin-bottom: 8px; }
+  .entry-card .e-title { font-size: 14px; font-weight: 600; color: #1B3A5C; }
+  .entry-card .e-desc { font-size: 11px; color: #999; margin-top: 4px; line-height: 1.4; }
+  .section-title { font-size: 15px; font-weight: 600; color: #1B3A5C; padding: 16px 16px 10px; }
+  .topic-tags { padding: 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .topic-tag { background: #f0f4f8; padding: 6px 14px; border-radius: 16px; font-size: 12px; color: #1B3A5C; }
+
+  /* Screen 2: 导师主页 */
+  .mentor-card { margin: 12px 16px; padding: 16px; background: #fff; border-radius: 12px; border: 1px solid #eee; display: flex; gap: 14px; align-items: flex-start; }
+  .mentor-avatar { width: 50px; height: 50px; border-radius: 25px; background: #3E6B9B; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; font-weight: 700; flex-shrink: 0; }
+  .mentor-info { flex: 1; }
+  .mentor-info .m-name { font-size: 15px; font-weight: 600; color: #333; }
+  .mentor-info .m-field { font-size: 12px; color: #3E6B9B; margin-top: 2px; }
+  .mentor-info .m-stats { font-size: 11px; color: #999; margin-top: 6px; display: flex; gap: 14px; }
+  .work-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px 12px; }
+  .work-card { background: #fff; border-radius: 8px; border: 1px solid #eee; overflow: hidden; }
+  .work-card .w-thumb { height: 80px; background: #e8e8e8; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .work-card .w-info { padding: 8px 10px; }
+  .work-card .w-name { font-size: 12px; font-weight: 600; color: #333; }
+  .work-card .w-type { font-size: 10px; color: #999; margin-top: 2px; }
+
+  /* Screen 3: 课题分类树 */
+  .tree-section { padding: 0 16px; }
+  .tree-level { margin-bottom: 4px; }
+  .tree-node { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin: 2px 0; border-radius: 8px; font-size: 13px; }
+  .tree-node.l1 { background: #f5f7fa; font-weight: 600; color: #1B3A5C; }
+  .tree-node.l2 { background: #fafbfc; margin-left: 16px; color: #333; }
+  .tree-node.l3 { background: #fff; margin-left: 32px; color: #555; font-size: 12px; border: 1px solid #f0f0f0; }
+  .tree-node .count { margin-left: auto; font-size: 11px; color: #999; background: #eee; padding: 2px 8px; border-radius: 10px; }
+
+  /* Screen 4: 作品详情 */
+  .detail-header { padding: 16px; }
+  .detail-header .d-title { font-size: 18px; font-weight: 700; color: #111; line-height: 1.4; }
+  .detail-header .d-meta { font-size: 12px; color: #999; margin-top: 8px; display: flex; gap: 16px; }
+  .detail-img { width: calc(100% - 32px); height: 200px; margin: 0 16px; background: #e8e8e8; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+  .detail-desc { padding: 12px 16px; font-size: 13px; color: #555; line-height: 1.8; }
+  .comment-item { display: flex; gap: 10px; padding: 12px 16px; border-top: 1px solid #f5f5f5; }
+  .comment-item .c-avatar { width: 32px; height: 32px; border-radius: 16px; background: #eee; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .comment-item .c-body { flex: 1; }
+  .comment-item .c-name { font-size: 12px; font-weight: 600; color: #333; }
+  .comment-item .c-text { font-size: 12px; color: #555; margin-top: 2px; line-height: 1.5; }
+  .comment-item .c-time { font-size: 10px; color: #bbb; margin-top: 2px; }
+
+  /* Screen 5: 用户调研数据 */
+  .data-card { margin: 10px 16px; padding: 14px; background: #f8f9fa; border-radius: 10px; }
+  .data-card .data-title { font-size: 13px; font-weight: 600; color: #1B3A5C; margin-bottom: 8px; }
+  .bar-wrap { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+  .bar-label { font-size: 11px; color: #666; width: 80px; flex-shrink: 0; text-align: right; }
+  .bar-track { flex: 1; height: 20px; background: #e8e8e8; border-radius: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 10px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 10px; color: #fff; font-weight: 600; }
+  .bar-fill.high { background: #1B3A5C; }
+  .bar-fill.mid { background: #3E6B9B; }
+  .bar-fill.low { background: #95a5a6; }
+</style>
+</head>
+<body>
+
+<h2>「ArchHub」建筑学院作品展示平台</h2>
+<p class="subtitle">原型预览 · 展示改版前后的关键页面差异</p>
+
+<!-- Screen 1a: Old V1.1 Feed (the failure) -->
+<div class="screen-group">
+  <div class="screen-label">页面 1a/5 · V1.1 推荐流首页（⚠️ 翻车版：点击率仅 3%）</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="wx-nav"><span class="title">ArchHub · 发现</span></div>
+    <div class="content" style="height:582px;">
+      <div class="bad-metric">⚠️ 推荐流点击率：3%（严重低于预期）</div>
+      <div style="padding:4px 16px;font-size:12px;color:#999;">为你推荐</div>
+      <div class="feed-item"><div class="thumb">🏗️</div><div class="f-info"><div class="f-title">高层商业综合体设计</div><div class="f-author">大四 · 张同学</div><div class="f-stats"><span>👁 12</span><span>❤️ 2</span></div></div></div>
+      <div class="feed-item"><div class="thumb">🏠</div><div class="f-info"><div class="f-title">小型住宅精细化设计</div><div class="f-author">大三 · 李同学</div><div class="f-stats"><span>👁 8</span><span>❤️ 1</span></div></div></div>
+      <div class="feed-item"><div class="thumb">🌳</div><div class="f-info"><div class="f-title">滨水景观生态规划</div><div class="f-author">研二 · 王学姐</div><div class="f-stats"><span>👁 15</span><span>❤️ 3</span></div></div></div>
+      <div class="feed-item"><div class="thumb">🏫</div><div class="f-info"><div class="f-title">社区文化中心改造</div><div class="f-author">大五 · 赵同学</div><div class="f-stats"><span>👁 6</span><span>❤️ 0</span></div></div></div>
+      <div style="padding:16px;text-align:center;color:#e74c3c;font-size:13px;line-height:1.6;">
+        ❌ 问题诊断：<br>
+        “学生打开 App 是为了<strong>找答案</strong>（学参数化、找导师），<br>不是<strong>杀时间</strong>（刷推荐流）”
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item active"><span class="nav-icon">🏠</span>首页</div>
+      <div class="nav-item"><span class="nav-icon">🔍</span>探索</div>
+      <div class="nav-item"><span class="nav-icon">➕</span>上传</div>
+      <div class="nav-item"><span class="nav-icon">👤</span>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 1b: New V1.2 Home (the fix) -->
+<div class="screen-group">
+  <div class="screen-label">页面 1b/5 · V1.2 改版首页（✅ 导师主页 + 课题分类树入口）</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="wx-nav"><span class="title">ArchHub</span></div>
+    <div class="content" style="height:582px;">
+      <div class="hero-banner">
+        <div class="hero-title">建筑学院作品平台</div>
+        <div class="hero-sub">全院 800+ 师生的数字档案 & 学习社区<br>已收录 380+ 件作品</div>
+      </div>
+      <div class="entry-grid">
+        <div class="entry-card"><div class="e-icon">👨‍🏫</div><div class="e-title">导师主页</div><div class="e-desc">按研究方向找导师<br>查看其指导作品</div></div>
+        <div class="entry-card"><div class="e-icon">📂</div><div class="e-title">课题分类</div><div class="e-desc">按课程/设计课题<br>浏览同题作品</div></div>
+        <div class="entry-card"><div class="e-icon">🏆</div><div class="e-title">优秀作品</div><div class="e-desc">本学期评图精选<br>高分方案合集</div></div>
+        <div class="entry-card"><div class="e-icon">📤</div><div class="e-title">上传作品</div><div class="e-desc">永久存档你的设计<br>获得反馈和互动</div></div>
+      </div>
+      <div class="section-title">🔥 热门课题</div>
+      <div class="topic-tags">
+        <span class="topic-tag">居住区规划设计</span>
+        <span class="topic-tag">参数化设计</span>
+        <span class="topic-tag">老旧社区改造</span>
+        <span class="topic-tag">绿色建筑</span>
+        <span class="topic-tag">滨水景观</span>
+        <span class="topic-tag">文化建筑</span>
+      </div>
+      <div class="section-title">📈 改版数据</div>
+      <div style="margin:0 16px;padding:12px;background:#eaf7ea;border-radius:10px;font-size:12px;color:#27ae60;line-height:1.6;">
+        ✅ 改版后首周：作品上传量 <strong>周环比 +60%</strong><br>
+        ✅ 用户反馈："终于能快速找到我想学的东西了"
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item active"><span class="nav-icon">🏠</span>首页</div>
+      <div class="nav-item"><span class="nav-icon">🔍</span>探索</div>
+      <div class="nav-item"><span class="nav-icon">➕</span>上传</div>
+      <div class="nav-item"><span class="nav-icon">👤</span>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 2: 导师主页 -->
+<div class="screen-group">
+  <div class="screen-label">页面 2/5 · 导师主页</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="wx-nav"><span class="back" style="position:absolute;left:16px;top:26px;">←</span><span class="title">导师主页</span></div>
+    <div class="content">
+      <div class="mentor-card">
+        <div class="mentor-avatar">陈</div>
+        <div class="mentor-info">
+          <div class="m-name">陈建国 教授</div>
+          <div class="m-field">研究方向：参数化设计 · 数字建造</div>
+          <div class="m-stats"><span>指导作品 24 件</span><span>学生 18 人</span></div>
+        </div>
+      </div>
+      <div class="section-title">指导作品</div>
+      <div class="work-grid">
+        <div class="work-card"><div class="w-thumb">🏗️</div><div class="w-info"><div class="w-name">参数化曲面表皮</div><div class="w-type">研二 · 毕设</div></div></div>
+        <div class="work-card"><div class="w-thumb">🏢</div><div class="w-info"><div class="w-name">算法生成城市设计</div><div class="w-type">大五 · 课程</div></div></div>
+        <div class="work-card"><div class="w-thumb">🔧</div><div class="w-info"><div class="w-name">数字建造工作坊</div><div class="w-type">大四 · 竞赛</div></div></div>
+        <div class="work-card"><div class="w-thumb">📐</div><div class="w-info"><div class="w-name">Grasshopper 应用</div><div class="w-type">大三 · 课程</div></div></div>
+      </div>
+      <div class="section-title">研究方向标签</div>
+      <div class="topic-tags">
+        <span class="topic-tag">参数化设计</span><span class="topic-tag">数字建造</span><span class="topic-tag">算法生成</span><span class="topic-tag">BIM</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 3: 课题分类树 -->
+<div class="screen-group">
+  <div class="screen-label">页面 3/5 · 课题分类树（按课程体系浏览）</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="wx-nav"><span class="back" style="position:absolute;left:16px;top:26px;">←</span><span class="title">课题分类</span></div>
+    <div class="content">
+      <div class="tree-section" style="padding-top:12px;">
+        <div class="tree-node l1">🏗️ 建筑设计 <span class="count">142 件</span></div>
+        <div class="tree-node l2">居住区规划设计 <span class="count">38 件</span></div>
+        <div class="tree-node l2">高层建筑设计 <span class="count">29 件</span></div>
+        <div class="tree-node l2">文化建筑设计 <span class="count">25 件</span></div>
+        <div class="tree-node l2">商业综合体设计 <span class="count">22 件</span></div>
+        <div class="tree-node l1">🌳 景观设计 <span class="count">86 件</span></div>
+        <div class="tree-node l2">滨水景观规划 <span class="count">31 件</span></div>
+        <div class="tree-node l2">校园景观设计 <span class="count">24 件</span></div>
+        <div class="tree-node l1">🏙️ 城市设计 <span class="count">67 件</span></div>
+        <div class="tree-node l2">老旧社区改造 <span class="count">28 件</span></div>
+        <div class="tree-node l2">历史街区更新 <span class="count">19 件</span></div>
+        <div class="tree-node l1">💻 数字设计 <span class="count">45 件</span></div>
+        <div class="tree-node l2">参数化设计 <span class="count">18 件</span></div>
+        <div class="tree-node l2">BIM 应用 <span class="count">12 件</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 4: 作品详情 + 评论 -->
+<div class="screen-group">
+  <div class="screen-label">页面 4/5 · 作品详情页（含评论互动）
+
+</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="wx-nav"><span class="back" style="position:absolute;left:16px;top:26px;">←</span><span class="title">作品详情</span></div>
+    <div class="content">
+      <div class="detail-header">
+        <div class="d-title">「叠合院落」—— 老旧社区适老化改造方案</div>
+        <div class="d-meta"><span>👤 大三 · 林同学</span><span>📅 2025.12</span><span>👁 186 次</span></div>
+      </div>
+      <div class="detail-img">🏘️</div>
+      <div class="detail-desc">
+        <strong>课题：</strong>居住区规划设计（大三上）<br>
+        <strong>指导老师：</strong>陈建国 教授<br>
+        <strong>关键词：</strong>适老化 · 社区营造 · 微更新<br><br>
+        <strong>方案简介：</strong>以杭州老城区某 80 年代社区为基地，通过"叠合"策略——将原有分散的公共空间垂直整合为多层院落系统，在有限用地上实现老年居民社交、运动、日间照料三重功能的有机叠合。入户调研 16 户老年居民，方案获全国数字建筑设计竞赛三等奖。
+      </div>
+      <div class="section-title">💬 评论 (3)</div>
+      <div class="comment-item">
+        <div class="c-avatar">👩</div>
+        <div class="c-body"><div class="c-name">大二 · 周同学</div><div class="c-text">学长好厉害！我也想做适老化方向，请问入户调研一般要准备哪些问题？</div><div class="c-time">2 天前</div></div>
+      </div>
+      <div class="comment-item">
+        <div class="c-avatar">👨</div>
+        <div class="c-body"><div class="c-name">研一 · 吴学长</div><div class="c-text">叠合策略的剖面处理很有意思，想问一下垂直交通的组织逻辑是怎么考虑的？</div><div class="c-time">3 天前</div></div>
+      </div>
+      <div class="comment-item">
+        <div class="c-avatar">👨‍🏫</div>
+        <div class="c-body"><div class="c-name">陈建国 教授</div><div class="c-text">方案在适老化细节上下了功夫，尤其是无障碍坡道与院落节点的衔接处理得不错。建议后续深化时关注一下日照和通风。</div><div class="c-time">5 天前</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 5: Research data -->
+<div class="screen-group">
+  <div class="screen-label">页面 5/5 · 用户调研数据（问卷 156 份 + 亲和图 4 大需求）</div>
+  <div class="phone">
+    <div class="status-bar"><span class="time">—</span><span class="icons">调研文档</span></div>
+    <div class="wx-nav"><span class="title">用户研究 · 需求分析</span></div>
+    <div class="content">
+      <div class="data-card">
+        <div class="data-title">📊 问卷调研（n=156）—— 你最需要什么功能？</div>
+        <div class="bar-wrap"><span class="bar-label">看优秀作品</span><div class="bar-track"><div class="bar-fill high" style="width:70%;">70%</div></div></div>
+        <div class="bar-wrap"><span class="bar-label">找导师/方向</span><div class="bar-track"><div class="bar-fill high" style="width:58%;">58%</div></div></div>
+        <div class="bar-wrap"><span class="bar-label">作品评论反馈</span><div class="bar-track"><div class="bar-fill mid" style="width:42%;">42%</div></div></div>
+        <div class="bar-wrap"><span class="bar-label">作品永久存档</span><div class="bar-track"><div class="bar-fill mid" style="width:35%;">35%</div></div></div>
+        <div class="bar-wrap"><span class="bar-label">归档管理</span><div class="bar-track"><div class="bar-fill low" style="width:9%;">9%</div></div></div>
+      </div>
+      <div class="data-card">
+        <div class="data-title">🗂️ 亲和图法 · 聚类结果（12 人深度访谈）</div>
+        <div style="font-size:11px;color:#555;line-height:1.8;">
+          <strong>聚类 1 · 作品展示（最强需求）</strong><br>
+          → "不知道同课题学长做到什么水平"<br>
+          → "想学参数化但不知道谁在教"<br><br>
+          <strong>聚类 2 · 导师匹配</strong><br>
+          → "选毕设导师像开盲盒"<br>
+          → "想先看老师指导过的作品再选"<br><br>
+          <strong>聚类 3 · 反馈互动</strong><br>
+          → "自己的作品没人看很打击"<br>
+          → "想要除了老师之外的反馈"<br><br>
+          <strong>聚类 4 · 数字存档</strong><br>
+          → "毕业后作品集就丢了"<br>
+          → "纸质图纸保存不了几年"
+        </div>
+      </div>
+      <div class="data-card">
+        <div class="data-title">📋 MoSCoW 优先级划定</div>
+        <div style="font-size:11px;color:#555;line-height:1.8;">
+          <strong style="color:#27ae60;">M · Must have（V1.0 必做）</strong><br>
+          → 作品上传 + 浏览 + 导师主页<br>
+          <strong style="color:#f39c12;">S · Should have（V1.0 尽量做）</strong><br>
+          → 评论互动 + 课题分类<br>
+          <strong style="color:#3498db;">C · Could have（看资源）</strong><br>
+          → 收藏夹 + 作品对比<br>
+          <strong style="color:#e74c3c;">W · Won't have（明确不做）</strong><br>
+          → 归档管理 → 延至 V2.0
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
